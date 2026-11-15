@@ -1,61 +1,119 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Dashboard | NexaCorp Workspace')}"></head>
+<head th:replace="~{fragments :: head('Student Dashboard | Online Exam Module')}"></head>
 <body>
-<div th:replace="~{fragments :: dashboard-navbar}"></div>
+<!-- Student Navigation Bar -->
+<nav class="navbar" style="background: rgba(15, 23, 42, 0.95);">
+    <a href="/dashboard" class="nav-brand">
+        <span class="brand-badge" style="background: linear-gradient(135deg, #06b6d4, #4f46e5);">ST</span>
+        <span>Online Exam Module - Student Portal</span>
+    </a>
+    <div class="nav-links">
+        <a href="/dashboard" style="background: rgba(255,255,255,0.1); color: white;">Dashboard</a>
+        <a href="/entry-tests">Entry Tests Hub</a>
+        <a href="/history">Transcripts</a>
+        <a href="/logout" class="nav-logout">Log Out</a>
+    </div>
+</nav>
 
-<div style="max-width: 1140px; margin: 40px auto; padding: 0 24px;">
-    <!-- Gradient Executive Banner -->
-    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%); color: white; padding: 44px 48px; border-radius: 24px; box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35); margin-bottom: 36px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
-        <div>
-            <span class="pill-tag">Active Candidate Session</span>
-            <h1 style="margin: 6px 0 10px 0; font-size: 2.2rem; font-weight: 800;">
-                Welcome back, <span th:text="${user != null ? user.username : 'Candidate'}">Candidate</span>!
-            </h1>
-            <p style="margin: 0; font-size: 1.05rem; opacity: 0.9;">
-                Your examination workspace is synced and ready. Select a module below to continue.
-            </p>
-        </div>
-        <a href="/admin/create-exam" style="background: rgba(255,255,255,0.18); color: white; text-decoration: none; padding: 14px 24px; border-radius: 12px; font-weight: 700; border: 1px solid rgba(255,255,255,0.3);">
-            + Create New Exam
-        </a>
+<div style="max-width: 1280px; margin: 40px auto; padding: 0 24px;">
+
+    <!-- Student Executive Banner -->
+    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35); margin-bottom: 36px;">
+        <span class="pill-tag" style="background: rgba(255,255,255,0.2);">Candidate Portal</span>
+        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">
+            Welcome, <span th:text="${user != null ? user.username : 'Candidate'}">Student</span>!
+        </h1>
+        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">
+            Take regular university exams, apply for external entry tests, and check your past academic transcripts.
+        </p>
     </div>
 
-    <!-- Action Cards Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 28px;">
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #4f46e5; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <span style="background: #e0e7ff; color: #4338ca; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">ASSESSMENTS</span>
-                <h3 style="font-size: 1.4rem; margin: 16px 0 10px 0;">Available Examinations</h3>
-                <p style="color: #64748b; line-height: 1.6; margin-bottom: 28px;">
-                    Launch your assigned technical and academic evaluations. Ensure a stable connection before starting the timer.
-                </p>
+    <!-- Grid: University Exams vs Entry Tests -->
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 40px;">
+
+        <!-- 1. Regular University Exams Section -->
+        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #4f46e5;">
+            <h3 style="font-size: 1.35rem; margin: 0 0 6px 0; color: #0f172a;">1. University Exams</h3>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">Active course assessments and regular semester exams.</p>
+
+            <div th:if="${universityExams == null || universityExams.isEmpty()}" style="text-align: center; padding: 20px; color: #64748b;">
+                <p style="font-weight: 600;">No active university exams available.</p>
             </div>
-            <a href="/admin/create-exam" class="btn-primary">Manage / Start Exams</a>
+
+            <div th:unless="${universityExams == null || universityExams.isEmpty()}" style="display: flex; flex-direction: column; gap: 16px;">
+                <div th:each="ex : ${universityExams}" style="background: #f8fafc; border: 1.5px solid #e2e8f0; padding: 20px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;">
+                    <div>
+                        <h4 style="margin: 0 0 4px 0; font-size: 1.1rem; color: #0f172a;" th:text="${ex.title}">Java Final Exam</h4>
+                        <p style="margin: 0; font-size: 0.88rem; color: #64748b;" th:text="${ex.description}">Description...</p>
+                        <div style="font-size: 0.8rem; color: #4f46e5; margin-top: 6px; font-weight: 700;" th:text="'Duration: ' + ${ex.timeLimitMinutes} + ' mins'">30 mins</div>
+                    </div>
+                    <a th:href="@{'/exam/' + ${ex.id}}" class="btn-primary" style="padding: 10px 20px; font-size: 0.9rem; text-decoration: none; width: auto;">Start Exam</a>
+                </div>
+            </div>
         </div>
 
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #06b6d4; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <span style="background: #cffafe; color: #0e7490; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">ANALYTICS</span>
-                <h3 style="font-size: 1.4rem; margin: 16px 0 10px 0;">Transcripts &amp; Past Results</h3>
-                <p style="color: #64748b; line-height: 1.6; margin-bottom: 28px;">
-                    Review your historical scores, section-by-section accuracy breakdown, and verified completion certificates.
-                </p>
+        <!-- 2. University Entry Tests Section -->
+        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #06b6d4;">
+            <h3 style="font-size: 1.35rem; margin: 0 0 6px 0; color: #0f172a;">2. University Entry Tests</h3>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">Scheduled admission tests from different universities.</p>
+
+            <div th:if="${entryTests == null || entryTests.isEmpty()}" style="text-align: center; padding: 20px; color: #64748b;">
+                <p style="font-weight: 600;">No entry tests currently posted.</p>
             </div>
-            <a href="/contact" class="btn-primary" style="background: linear-gradient(135deg, #0891b2, #06b6d4);">Request Score Transcript</a>
+
+            <div th:unless="${entryTests == null || entryTests.isEmpty()}" style="display: flex; flex-direction: column; gap: 16px;">
+                <div th:each="et : ${entryTests}" style="background: #f8fafc; border: 1.5px solid #e2e8f0; padding: 20px; border-radius: 14px;">
+                    <span style="background: #e0e7ff; color: #4338ca; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;" th:text="${et.institutionName != null ? et.institutionName : 'University'}">Foundation University</span>
+                    <h4 style="margin: 8px 0 4px 0; font-size: 1.1rem; color: #0f172a;" th:text="${et.title}">BS SE Entry Test</h4>
+                    <div style="font-size: 0.83rem; color: #334155; margin-bottom: 12px; font-weight: 600;">
+                        📅 Test Date: <span style="color: #0891b2;" th:text="${et.testDate != null ? #temporals.format(et.testDate, 'yyyy-MM-dd HH:mm') : 'Open'}">2026-11-15 10:00</span>
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <form th:action="@{'/entry-tests/apply/' + ${et.id}}" method="post" style="flex: 1;">
+                            <button type="submit" class="btn-primary" style="background: #0891b2; padding: 8px; font-size: 0.85rem; width: 100%;">Apply</button>
+                        </form>
+                        <a th:href="@{'/exam/' + ${et.id}}" class="btn-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #7c3aed, #4f46e5);">Take Test</a>
+                    </div>
+                </div>
+            </div>
         </div>
 
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #8b5cf6; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <span style="background: #f3e8ff; color: #6d28d9; padding: 5px 12px; border-radius: 999px; font-size: 0.78rem; font-weight: 700;">SECURITY</span>
-                <h3 style="font-size: 1.4rem; margin: 16px 0 10px 0;">Credentials &amp; Password</h3>
-                <p style="color: #64748b; line-height: 1.6; margin-bottom: 28px;">
-                    Update your account password or rotate your security credentials immediately in SQL Server.
-                </p>
-            </div>
-            <a href="/forgot-password" class="btn-primary" style="background: linear-gradient(135deg, #7c3aed, #ec4899);">Change Password</a>
-        </div>
     </div>
+
+    <!-- Section 3: Attempt History & Transcripts -->
+    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);">
+        <h3 style="font-size: 1.4rem; margin: 0 0 8px 0; color: #0f172a;">3. Candidate Attempt History &amp; Transcripts</h3>
+        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">View your past examination scores and download verified official transcripts.</p>
+
+        <div th:if="${attempts == null || attempts.isEmpty()}" style="text-align: center; padding: 24px; color: #64748b;">
+            <p style="font-weight: 600;">You have not taken any exams yet.</p>
+        </div>
+
+        <table th:unless="${attempts == null || attempts.isEmpty()}" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <th style="padding: 14px;">Assessment Title</th>
+                <th style="padding: 14px;">Score</th>
+                <th style="padding: 14px;">Percentage</th>
+                <th style="padding: 14px;">Timestamp</th>
+                <th style="padding: 14px;">Action</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="att : ${attempts}" style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 16px 14px; font-weight: 700; color: #0f172a;" th:text="${att.exam != null ? att.exam.title : 'Assessment'}">Java Test</td>
+                <td style="padding: 16px 14px; font-weight: 600;" th:text="${att.score} + ' / ' + ${att.totalQuestions}">8 / 10</td>
+                <td style="padding: 16px 14px; font-weight: 700; color: #4f46e5;" th:text="${att.percentage} + '%'">80%</td>
+                <td style="padding: 16px 14px; color: #64748b; font-size: 0.9rem;" th:text="${att.attemptTime != null ? #temporals.format(att.attemptTime, 'yyyy-MM-dd HH:mm') : 'N/A'}">2026-11-13</td>
+                <td style="padding: 16px 14px;">
+                    <a th:href="@{'/exam/transcript/' + ${att.id}}" style="background: #0891b2; color: white; padding: 6px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;">View Transcript</a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
 </div>
 </body>
 </html>

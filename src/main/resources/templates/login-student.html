@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Student Sign In | NexaCorp Portal')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="auth-wrapper">
+    <div class="split-card">
+        <div class="split-Side" style="background: linear-gradient(135deg, #0f172a 0%, #0891b2 55%, #3b82f6 100%);">
+            <div>
+                <span class="pill-tag">Student Portal</span>
+                <h2>Candidate Examination &amp; Entry Tests</h2>
+                <p>Sign in to launch your assigned quizzes, view real-time countdown timers, and track your historical transcripts.</p>
+            </div>
+            <div style="font-size: 0.85rem; opacity: 0.75;">
+                Secure Candidate Session
+            </div>
+        </div>
+
+        <div class="split-form">
+            <h3>Student Sign In</h3>
+            <p class="subtitle">Enter your candidate credentials</p>
+
+            <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+            <div th:if="${success}" class="alert-success" th:text="${success}"></div>
+
+            <form action="/login/student" method="post" autocomplete="off">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter your username" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #0891b2, #3b82f6);">Sign In as Student</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 24px; font-size: 0.92rem; color: #64748b;">
+                Don't have an account? <a href="/register" class="link-accent">Register here</a>
+            </p>
+            <p style="text-align: center; margin-top: 8px; font-size: 0.9rem;">
+                Are you an administrator? <a href="/login/admin" style="color: #8b5cf6; font-weight: 700; text-decoration: none;">Admin Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

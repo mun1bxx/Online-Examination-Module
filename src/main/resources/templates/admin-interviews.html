@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('HR Interview Portal | NexaCorp Workspace')}"></head>
+<body>
+<div th:replace="~{fragments :: dashboard-navbar}"></div>
+
+<div style="max-width: 1200px; margin: 40px auto; padding: 0 24px; display: grid; grid-template-columns: 260px 1fr; gap: 32px;">
+    <!-- Sidebar -->
+    <div style="background: white; padding: 24px; border-radius: 20px; box-shadow: 0 10px 25px rgba(15,23,42,0.06); height: fit-content;">
+        <span class="pill-tag" style="background: #e0e7ff; color: #4338ca; margin-bottom: 16px;">HR Management</span>
+        <h3 style="font-size: 1.2rem; margin-top: 0; margin-bottom: 20px; color: #0f172a;">Interview Modules</h3>
+
+        <div style="display: flex; flex-direction: column; gap: 10px;">
+            <a href="/admin/interviews?track=technical" th:style="${activeTrack == 'technical' ? 'background: #4f46e5; color: white; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;' : 'background: #f8fafc; color: #475569; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 600;'}">💻 Technical Screening</a>
+            <a href="/admin/interviews?track=coding" th:style="${activeTrack == 'coding' ? 'background: #4f46e5; color: white; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;' : 'background: #f8fafc; color: #475569; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 600;'}">⚡ Live Coding Sandbox</a>
+            <a href="/admin/interviews?track=behavioral" th:style="${activeTrack == 'behavioral' ? 'background: #4f46e5; color: white; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;' : 'background: #f8fafc; color: #475569; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 600;'}">🤝 Behavioral &amp; HR Panel</a>
+            <a href="/admin/interviews?track=entry" th:style="${activeTrack == 'entry' ? 'background: #4f46e5; color: white; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 700;' : 'background: #f8fafc; color: #475569; padding: 12px 16px; border-radius: 10px; text-decoration: none; font-weight: 600;'}">🎓 Student Entry Tests</a>
+        </div>
+    </div>
+
+    <!-- Main Content Panel -->
+    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 10px 25px rgba(15,23,42,0.06);">
+        <div th:if="${activeTrack == 'technical'}">
+            <h2 style="margin-top: 0; font-size: 1.8rem; color: #0f172a;">Software Engineering Candidate Evaluation</h2>
+            <p style="color: #64748b; line-height: 1.6;">Manage technical interview rounds, assign Spring Boot evaluation sets, and review automated question scoring.</p>
+            <a href="/admin/create-exam" class="btn-primary" style="width: auto; padding: 12px 24px;">+ Create New Technical Exam</a>
+        </div>
+        <div th:if="${activeTrack == 'coding'}">
+            <h2 style="margin-top: 0; font-size: 1.8rem; color: #0f172a;">Coding Assessment &amp; SQL Query Execution</h2>
+            <p style="color: #64748b; line-height: 1.6;">Evaluate candidates on complex SQL queries and stored procedures.</p>
+        </div>
+        <div th:if="${activeTrack == 'behavioral'}">
+            <h2 style="margin-top: 0; font-size: 1.8rem; color: #0f172a;">HR Interview Rubrics &amp; Feedback Notes</h2>
+            <p style="color: #64748b; line-height: 1.6;">Record interview scores and final hiring recommendations.</p>
+        </div>
+        <div th:if="${activeTrack == 'entry'}">
+            <h2 style="margin-top: 0; font-size: 1.8rem; color: #0f172a;">University Admission &amp; Entry Assessments</h2>
+            <p style="color: #64748b; line-height: 1.6;">Manage entrance tests for incoming BS Software Engineering candidates.</p>
+            <a href="/admin/create-exam" class="btn-primary" style="width: auto; padding: 12px 24px;">Create Entry Exam</a>
+        </div>
+    </div>
+</div>
+</body>
+</html>

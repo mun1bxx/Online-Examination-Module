@@ -1,38 +1,64 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Home | NexaCorp Global Assessment')}"></head>
-<body>
-<div th:replace="~{fragments :: navbar}"></div>
+<head th:replace="~{fragments :: head('Online Examination')}"></head>
+<body style="background: radial-gradient(circle at top left, #e0e7ff 0%, #f1f5f9 45%, #cffafe 100%); min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
 
-<div style="max-width: 1140px; margin: 60px auto; padding: 0 24px;">
-    <div style="background: linear-gradient(135deg, #0f172a 0%, #312e81 50%, #4f46e5 100%); border-radius: 28px; padding: 70px 50px; color: white; text-align: center; box-shadow: 0 25px 50px -12px rgba(49, 46, 129, 0.35);">
-        <span class="pill-tag">Enterprise Examination Suite v3.4</span>
-        <h1 style="font-size: 3.1rem; font-weight: 800; margin: 10px 0 20px 0; letter-spacing: -1px;">
-            Next-Generation Online Assessment Platform
+<div style="max-width: 1050px; margin: 0 auto; padding: 40px 24px; text-align: center;">
+
+    <!-- Hero Header -->
+    <div style="margin-bottom: 40px;">
+        <span class="pill-tag" style="background: #e0e7ff; color: #4338ca; margin-bottom: 12px; display: inline-block;">Enterprise Examination &amp; Interview Suite</span>
+        <h1 style="font-size: 2.8rem; font-weight: 800; color: #0f172a; margin: 0 0 12px 0; letter-spacing: -1px;">
+            Online Examination
         </h1>
-        <p style="max-width: 680px; margin: 0 auto 36px auto; font-size: 1.15rem; line-height: 1.7; color: #e0e7ff;">
-            Conduct high-stakes academic and corporate examinations with automated grading, real-time timer enforcement, and comprehensive candidate analytics.
+        <p style="color: #475569; font-size: 1.12rem; max-width: 650px; margin: 0 auto;">
+            Select your portal below to sign in or create a new account for student evaluations or administrative exam creation and grading.
         </p>
-        <div style="display: flex; gap: 16px; justify-content: center; flex-wrap: wrap;">
-            <a href="/login" class="btn-primary" style="width: auto; padding: 16px 36px; background: linear-gradient(135deg, #06b6d4, #3b82f6);">Launch Candidate Portal</a>
-            <a href="/register" class="btn-primary" style="width: auto; padding: 16px 36px; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3); box-shadow: none;">Create New Account</a>
-        </div>
     </div>
 
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; margin-top: 40px;">
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 10px 25px rgba(15,23,42,0.06); border-top: 5px solid #4f46e5;">
-            <h3 style="margin-top: 0; font-size: 1.3rem;">Timed Assessments</h3>
-            <p style="color: #475569; line-height: 1.6;">Automated countdown timers and structured multiple-choice modules built for university and corporate benchmarks.</p>
+    <!-- Dual Portal Cards Grid -->
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 32px; text-align: left;">
+
+        <!-- Student / Candidate Portal Card -->
+        <div style="background: white; padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08); border-top: 6px solid #06b6d4; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <span style="background: #cffafe; color: #0e7490; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">Candidate Track</span>
+                <h2 style="font-size: 1.7rem; color: #0f172a; margin: 16px 0 12px 0;">Student &amp; Candidate Portal</h2>
+                <p style="color: #64748b; line-height: 1.6; margin-bottom: 32px;">
+                    Take timed entry tests, attempt quizzes with live countdown timers, and view your verified historical transcripts and scores.
+                </p>
+            </div>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                <a href="/login/student" style="flex: 1; text-align: center; background: linear-gradient(135deg, #0891b2, #06b6d4); color: white; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 8px 16px rgba(6, 182, 212, 0.3);">
+                    Sign In
+                </a>
+                <a href="/register" style="flex: 1; text-align: center; background: #f8fafc; color: #0e7490; border: 1.5px solid #cbd5e1; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none;">
+                    Create Account
+                </a>
+            </div>
         </div>
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 10px 25px rgba(15,23,42,0.06); border-top: 5px solid #06b6d4;">
-            <h3 style="margin-top: 0; font-size: 1.3rem;">Instant Score Reports</h3>
-            <p style="color: #475569; line-height: 1.6;">Immediate evaluation upon submission with detailed breakdowns of correct answers and historical attempt logs.</p>
+
+        <!-- Admin & Faculty Portal Card -->
+        <div style="background: white; padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08); border-top: 6px solid #7c3aed; display: flex; flex-direction: column; justify-content: space-between;">
+            <div>
+                <span style="background: #f3e8ff; color: #6d28d9; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">Faculty Track</span>
+                <h2 style="font-size: 1.7rem; color: #0f172a; margin: 16px 0 12px 0;">Admin &amp; Faculty Portal</h2>
+                <p style="color: #64748b; line-height: 1.6; margin-bottom: 32px;">
+                    Publish exams, configure multiple-choice question banks, review student submissions, and adjust candidate marks &amp; remarks.
+                </p>
+            </div>
+            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
+                <a href="/login/admin" style="flex: 1; text-align: center; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 8px 16px rgba(124, 58, 237, 0.3);">
+                    Sign In
+                </a>
+                <a href="/register" style="flex: 1; text-align: center; background: #f8fafc; color: #6d28d9; border: 1.5px solid #cbd5e1; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none;">
+                    Create Account
+                </a>
+            </div>
         </div>
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 10px 25px rgba(15,23,42,0.06); border-top: 5px solid #10b981;">
-            <h3 style="margin-top: 0; font-size: 1.3rem;">SQL Server Reliability</h3>
-            <p style="color: #475569; line-height: 1.6;">Backed by Microsoft SQL Server and Spring Data JPA for zero-data-loss persistence and rapid query execution.</p>
-        </div>
+
     </div>
 </div>
+
 </body>
 </html>

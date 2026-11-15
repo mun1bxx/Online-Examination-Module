@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Sign In | NexaCorp Portal')}"></head>
+<body>
+<div th:replace="~{fragments :: navbar}"></div>
+
+<div class="auth-wrapper">
+    <div class="split-card">
+        <!-- Distinct Admin Purple/Indigo Gradient -->
+        <div class="split-Side" style="background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #4f46e5 100%);">
+            <div>
+                <span class="pill-tag">Admin &amp; Faculty Portal</span>
+                <h2>Exam Management &amp; Grading Control</h2>
+                <p>Sign in with administrative privileges to create examinations, attach question banks, and grade or remark candidate submissions.</p>
+                <ul class="feature-list">
+                    <li><span class="feature-dot">✓</span> Publish timed student entry tests</li>
+                    <li><span class="feature-dot">✓</span> Configure multiple-choice question banks</li>
+                    <li><span class="feature-dot">✓</span> Review submissions &amp; adjust student marks</li>
+                </ul>
+            </div>
+            <div style="font-size: 0.85rem; opacity: 0.75;">
+                Authorized Faculty Access Only
+            </div>
+        </div>
+
+        <div class="split-form">
+            <h3>Admin Sign In</h3>
+            <p class="subtitle">Enter your administrator credentials</p>
+
+            <div th:if="${error}" class="alert-error" th:text="${error}"></div>
+
+            <!-- Routes to Admin POST Handler -->
+            <form action="/login/admin" method="post" autocomplete="off">
+                <div class="form-group">
+                    <label>Admin Username</label>
+                    <input type="text" name="username" placeholder="Enter admin username" required autocomplete="off">
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                </div>
+
+                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">Sign In as Admin</button>
+            </form>
+
+            <p style="text-align: center; margin-top: 24px; font-size: 0.92rem; color: #64748b;">
+                Need the student portal? <a href="/login/student" class="link-accent">Student Login</a>
+            </p>
+        </div>
+    </div>
+</div>
+</body>
+</html>

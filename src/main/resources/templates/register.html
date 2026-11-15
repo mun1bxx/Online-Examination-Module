@@ -6,45 +6,46 @@
 
 <div class="auth-wrapper">
     <div class="split-card">
-        <div class="split-Side" style="background: linear-gradient(135deg, #0f172a 0%, #0284c7 55%, #10b981 100%);">
+        <div class="split-Side" style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%);">
             <div>
-                <span class="pill-tag">Candidate Onboarding</span>
+                <span class="pill-tag">Unified Onboarding</span>
                 <h2>Start Your Certification Journey Today</h2>
-                <p>Create your unified profile to unlock technical evaluations, software engineering assessments, and official skill badges.</p>
-                <ul class="feature-list">
-                    <li><span class="feature-dot">✓</span> Immediate access to scheduled exams</li>
-                    <li><span class="feature-dot">✓</span> Personalized student dashboard</li>
-                    <li><span class="feature-dot">✓</span> Self-service password recovery</li>
-                </ul>
-            </div>
-            <div style="font-size: 0.85rem; opacity: 0.75;">
-                Verified Academic &amp; Enterprise Testing Environment
+                <p>Create your candidate or recruiter profile to unlock technical evaluations and interview management.</p>
             </div>
         </div>
 
         <div class="split-form">
-            <h3>Create Candidate Account</h3>
-            <p class="subtitle">Set up your credentials in less than a minute</p>
-
+            <h3>Create Account</h3>
             <div th:if="${error}" class="alert-error" th:text="${error}"></div>
 
             <form action="/register" method="post" autocomplete="off">
                 <div class="form-group">
                     <label>Choose a Username</label>
-                    <input type="text" name="username" placeholder="e.g. ali_42" required autocomplete="off">
+                    <input type="text" name="username" placeholder="e.g. munib_se" required>
                 </div>
                 <div class="form-group">
-                    <label>Create Secure Password</label>
-                    <input type="password" name="password" placeholder="Minimum 6 characters" required autocomplete="new-password">
+                    <label>Email Address</label>
+                    <input type="email" name="email" placeholder="munib@university.edu" required>
+                </div>
+                <div class="form-group">
+                    <label>Date of Birth</label>
+                    <input type="date" name="birthDate" required>
+                </div>
+                <div class="form-group">
+                    <label>Account Role</label>
+                    <select name="role" style="width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: #f8fafc;" required>
+                        <option value="CANDIDATE">Candidate / Student</option>
+                        <option value="ADMIN">Admin / Faculty</option>
+                        <option value="RECRUITER">HR Recruiter</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="••••••••" required>
                 </div>
 
                 <button type="submit" class="btn-primary">Complete Registration</button>
-                <button type="reset" class="btn-clear">Clear Inputs</button>
             </form>
-
-            <p style="text-align: center; margin-top: 24px; font-size: 0.92rem; color: #64748b;">
-                Already registered? <a href="/login" class="link-accent">Sign In instead</a>
-            </p>
         </div>
     </div>
 </div>

@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin Dashboard | Online Exam Module')}"></head>
+<body>
+<!-- Admin Navigation Bar -->
+<nav class="navbar" style="background: rgba(15, 23, 42, 0.95);">
+    <a href="/admin/dashboard" class="nav-brand">
+        <span class="brand-badge" style="background: linear-gradient(135deg, #8b5cf6, #4f46e5);">AD</span>
+        <span>Online Exam Module - Admin Portal</span>
+    </a>
+    <div class="nav-links">
+        <a href="/admin/dashboard" style="background: rgba(255,255,255,0.1); color: white;">Dashboard</a>
+        <a href="/admin/manage-exams">Manage Exams</a>
+        <a href="/logout" class="nav-logout">Log Out</a>
+    </div>
+</nav>
+
+<div style="max-width: 1280px; margin: 40px auto; padding: 0 24px;">
+
+    <!-- Admin Executive Banner -->
+    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #06b6d4 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(124, 58, 237, 0.35); margin-bottom: 36px;">
+        <span class="pill-tag" style="background: rgba(255,255,255,0.2);">Faculty &amp; Proctor Control Center</span>
+        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">
+            Welcome, <span th:text="${admin != null ? admin.username : 'Admin'}">Admin</span>!
+        </h1>
+        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">
+            Manage university exams and entry tests, configure multiple-choice question banks, and review/grade candidate submissions.
+        </p>
+    </div>
+
+    <!-- Top Grid: Create Assessment & Add Questions -->
+    <div style="display: grid; grid-template-columns: 1fr 1.2fr; gap: 32px; margin-bottom: 40px; align-items: start;">
+
+        <!-- 1. Create Assessment Form with Exam Type Dropdown -->
+        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #7c3aed;">
+            <h3 style="font-size: 1.35rem; margin: 0 0 6px 0; color: #0f172a;">1. Create Assessment</h3>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">Select category and publish university exams or entry tests.</p>
+
+            <form action="/admin/create-exam" method="post" autocomplete="off">
+                <div class="form-group">
+                    <label>Assessment Category</label>
+                    <select name="examType" id="examTypeSelect" onchange="toggleEntryTestFields()" style="width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: #f8fafc;" required>
+                        <option value="UNIVERSITY_EXAM">University Exam (Regular)</option>
+                        <option value="ENTRY_TEST">University Entry Test</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Exam Title</label>
+                    <input type="text" name="title" placeholder="e.g. Data Structures Final / BS SE Entry Test" required>
+                </div>
+
+                <!-- Dynamic Entry Test Specific Fields -->
+                <div id="entryTestSpecificFields" style="display: none; background: #f1f5f9; padding: 16px; border-radius: 12px; margin-bottom: 20px; border: 1.5px dashed #cbd5e1;">
+                    <div class="form-group" style="margin-bottom: 14px;">
+                        <label>Institution / University Name</label>
+                        <input type="text" name="institutionName" placeholder="e.g. Foundation University Rawalpindi">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <label>Scheduled Test Date &amp; Time</label>
+                        <input type="datetime-local" name="testDate">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Description &amp; Syllabus</label>
+                    <textarea name="description" rows="2" placeholder="Brief outline of the syllabus..." required></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Time Limit (Minutes)</label>
+                    <input type="number" name="timeLimitMinutes" placeholder="30" min="5" max="180" required>
+                </div>
+                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #7c3aed, #4f46e5);">Publish Assessment</button>
+            </form>
+        </div>
+
+        <!-- 2. Add Question Form -->
+        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #06b6d4;">
+            <h3 style="font-size: 1.35rem; margin: 0 0 6px 0; color: #0f172a;">2. Add Question to Exam</h3>
+            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">Attach multiple-choice questions with answer keys.</p>
+
+            <form action="/admin/add-question" method="post" autocomplete="off">
+                <div class="form-group">
+                    <label>Target Exam</label>
+                    <select name="examId" style="width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: #f8fafc;" required>
+                        <option value="" disabled selected>-- Select Exam --</option>
+                        <option th:each="ex : ${exams}" th:value="${ex.id}" th:text="${ex.title} + (${ex.institutionName != null ? ' (' + ex.institutionName + ')' : ''})"></option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Question Statement</label>
+                    <textarea name="content" rows="2" placeholder="Enter question prompt..." required></textarea>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+                    <div class="form-group"><label>Option A</label><input type="text" name="optionA" required></div>
+                    <div class="form-group"><label>Option B</label><input type="text" name="optionB" required></div>
+                    <div class="form-group"><label>Option C</label><input type="text" name="optionC" required></div>
+                    <div class="form-group"><label>Option D</label><input type="text" name="optionD" required></div>
+                </div>
+                <div class="form-group">
+                    <label>Correct Answer Key</label>
+                    <select name="correctAnswer" style="width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px; background: #f8fafc;" required>
+                        <option value="A">Option A</option>
+                        <option value="B">Option B</option>
+                        <option value="C">Option C</option>
+                        <option value="D">Option D</option>
+                    </select>
+                </div>
+                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #0891b2, #06b6d4);">Add Question</button>
+            </form>
+        </div>
+
+    </div>
+
+    <!-- Section 3: Student Submissions & Grading Review -->
+    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);">
+        <h3 style="font-size: 1.4rem; margin: 0 0 8px 0; color: #0f172a;">3. Candidate Submissions &amp; Grading Review</h3>
+        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">Review automated scores, adjust marks, and provide feedback remarks visible on candidate transcripts.</p>
+
+        <div th:if="${submissions == null || submissions.isEmpty()}" style="text-align: center; padding: 30px; color: #64748b;">
+            <p style="font-weight: 600;">No student exam submissions recorded yet.</p>
+        </div>
+
+        <table th:unless="${submissions == null || submissions.isEmpty()}" style="width: 100%; border-collapse: collapse; text-align: left;">
+            <thead>
+            <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
+                <th style="padding: 14px;">Candidate</th>
+                <th style="padding: 14px;">Exam Title</th>
+                <th style="padding: 14px;">Score</th>
+                <th style="padding: 14px;">Percentage</th>
+                <th style="padding: 14px;">Timestamp</th>
+                <th style="padding: 14px;">Admin Remark / Adjust Score</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="sub : ${submissions}" style="border-bottom: 1px solid #f1f5f9;">
+                <td style="padding: 16px 14px; font-weight: 700; color: #0f172a;" th:text="${sub.user != null ? sub.user.username : 'Unknown'}">munib_se</td>
+                <td style="padding: 16px 14px; color: #334155;" th:text="${sub.exam != null ? sub.exam.title : 'Deleted Exam'}">Java Entry Test</td>
+                <td style="padding: 16px 14px; font-weight: 600;" th:text="${sub.score} + ' / ' + ${sub.totalQuestions}">8 / 10</td>
+                <td style="padding: 16px 14px; font-weight: 700; color: #4f46e5;" th:text="${sub.percentage} + '%'">80%</td>
+                <td style="padding: 16px 14px; color: #64748b; font-size: 0.9rem;" th:text="${sub.attemptTime != null ? #temporals.format(sub.attemptTime, 'yyyy-MM-dd HH:mm') : 'N/A'}">2026-11-13</td>
+                <td style="padding: 16px 14px;">
+                    <form th:action="@{'/admin/remark/' + ${sub.id}}" method="post" style="display: flex; gap: 8px; align-items: center;">
+                        <input type="number" name="adjustedScore" th:value="${sub.score}" min="0" max="100" style="width: 70px; padding: 6px; border: 1px solid #cbd5e1; border-radius: 6px;" required>
+                        <button type="submit" style="background: #4f46e5; color: white; border: none; padding: 7px 12px; border-radius: 6px; font-weight: 600; cursor: pointer;">Save</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    function toggleEntryTestFields() {
+        var selectVal = document.getElementById('examTypeSelect').value;
+        var container = document.getElementById('entryTestSpecificFields');
+        if (selectVal === 'ENTRY_TEST') {
+            container.style.display = 'block';
+        } else {
+            container.style.display = 'none';
+        }
+    }
+</script>
+</body>
+</html>
