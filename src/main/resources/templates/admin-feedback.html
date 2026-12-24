@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Feedback &amp; Ratings | NexaAssess Admin')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: adminSidebar('feedback')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Assessment Feedback &amp; Ratings', ${admin.username}, 'Admin')}"></header>
+
+        <main class="page-content">
+            <div class="kpi-grid" style="max-width:560px;">
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Average Rating</div>
+                        <div class="kpi-value" style="color:#d97706;"><span th:text="${avgRating}">0.0</span> / 5</div>
+                        <div class="kpi-meta">Across all candidate reviews</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--amber-soft);color:#d97706;"><i data-lucide="star"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Total Reviews</div>
+                        <div class="kpi-value" th:text="${totalFeedback}">0</div>
+                        <div class="kpi-meta">Verified post-exam submissions</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--primary-soft);color:var(--primary);"><i data-lucide="message-square"></i></div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">Recent Candidate Reviews</h3>
+                </div>
+                <div th:if="${feedbackList == null || feedbackList.isEmpty()}" style="text-align:center;padding:38px;color:var(--text-muted);">
+                    No candidate feedback submitted yet. Ratings submitted after exams appear here automatically.
+                </div>
+                <div style="display:flex;flex-direction:column;gap:12px;" th:unless="${feedbackList == null || feedbackList.isEmpty()}">
+                    <div th:each="fb : ${feedbackList}" style="padding:16px 18px;border-radius:14px;background:var(--bg-surface-2);border:1px solid var(--border);">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px;">
+                            <div>
+                                <strong th:text="${fb.user != null ? fb.user.fullName : 'Candidate'}">Name</strong>
+                                <span style="color:var(--text-muted);font-size:0.82rem;"> rated </span>
+                                <strong style="color:var(--primary);" th:text="${fb.exam != null ? fb.exam.title : 'Assessment'}">Exam</strong>
+                            </div>
+                            <span class="badge badge-warning" th:text="${fb.rating} + ' ★'">5 ★</span>
+                        </div>
+                        <p th:if="${fb.comment != null && !fb.comment.isBlank()}" style="margin:4px 0 6px;font-size:0.88rem;line-height:1.5;" th:text="${fb.comment}">Comment</p>
+                        <div style="font-size:0.73rem;color:var(--text-muted);" th:text="${#temporals.format(fb.createdAt, 'MMM dd, yyyy HH:mm')}">Date</div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Entry Test Applications | NexaAssess Admin')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: adminSidebar('applications')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Admission Applications', ${admin.username}, 'Admin')}"></header>
+
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">University Entry Test Applications</h3>
+                        <p class="card-sub">Approve or reject candidate applications and manage admit cards.</p>
+                    </div>
+                </div>
+                <div th:if="${applications == null || applications.isEmpty()}" style="text-align:center;padding:34px;color:var(--text-muted);">
+                    No admission applications submitted yet.
+                </div>
+                <div class="table-wrap" th:unless="${applications == null || applications.isEmpty()}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Admit Code</th>
+                            <th>Candidate</th>
+                            <th>Entry Test</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Decision</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applications}">
+                            <td class="mono" style="font-weight:700;" th:text="${app.admitCardCode}">ADM-00001</td>
+                            <td>
+                                <div style="font-weight:700;" th:text="${app.user != null ? app.user.fullName : 'Unknown'}">Name</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);" th:text="${app.user != null ? app.user.email : ''}">email</div>
+                            </td>
+                            <td th:text="${app.exam != null ? app.exam.title : 'Test'}">Test</td>
+                            <td th:text="${#temporals.format(app.applicationDate, 'MMM dd, yyyy HH:mm')}">Date</td>
+                            <td>
+                                <span class="badge" th:classappend="${app.status == 'APPROVED'} ? 'badge-success' : (${app.status == 'REJECTED'} ? 'badge-danger' : 'badge-primary')" th:text="${app.status}">APPLIED</span>
+                            </td>
+                            <td>
+                                <form th:action="@{'/admin/applications/' + ${app.id} + '/status'}" method="post" style="display:flex;gap:6px;">
+                                    <button type="submit" name="status" value="APPROVED" class="btn btn-success btn-sm">Approve</button>
+                                    <button type="submit" name="status" value="REJECTED" class="btn btn-danger btn-sm">Reject</button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

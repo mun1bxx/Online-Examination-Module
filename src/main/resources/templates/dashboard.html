@@ -1,119 +1,200 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Student Dashboard | Online Exam Module')}"></head>
+<head th:replace="~{fragments :: head('Candidate Dashboard | NexaAssess Enterprise')}"></head>
 <body>
-<!-- Student Navigation Bar -->
-<nav class="navbar" style="background: rgba(15, 23, 42, 0.95);">
-    <a href="/dashboard" class="nav-brand">
-        <span class="brand-badge" style="background: linear-gradient(135deg, #06b6d4, #4f46e5);">ST</span>
-        <span>Online Exam Module - Student Portal</span>
-    </a>
-    <div class="nav-links">
-        <a href="/dashboard" style="background: rgba(255,255,255,0.1); color: white;">Dashboard</a>
-        <a href="/entry-tests">Entry Tests Hub</a>
-        <a href="/history">Transcripts</a>
-        <a href="/logout" class="nav-logout">Log Out</a>
-    </div>
-</nav>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('dashboard')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Candidate Overview', ${user.fullName}, 'Candidate')}"></header>
 
-<div style="max-width: 1280px; margin: 40px auto; padding: 0 24px;">
+        <main class="page-content">
+            <div th:if="${error}" class="alert alert-error"><i data-lucide="alert-circle"></i><span th:text="${error}">Error</span></div>
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
 
-    <!-- Student Executive Banner -->
-    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35); margin-bottom: 36px;">
-        <span class="pill-tag" style="background: rgba(255,255,255,0.2);">Candidate Portal</span>
-        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">
-            Welcome, <span th:text="${user != null ? user.username : 'Candidate'}">Student</span>!
-        </h1>
-        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">
-            Take regular university exams, apply for external entry tests, and check your past academic transcripts.
-        </p>
-    </div>
-
-    <!-- Grid: University Exams vs Entry Tests -->
-    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 32px; margin-bottom: 40px;">
-
-        <!-- 1. Regular University Exams Section -->
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #4f46e5;">
-            <h3 style="font-size: 1.35rem; margin: 0 0 6px 0; color: #0f172a;">1. University Exams</h3>
-            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">Active course assessments and regular semester exams.</p>
-
-            <div th:if="${universityExams == null || universityExams.isEmpty()}" style="text-align: center; padding: 20px; color: #64748b;">
-                <p style="font-weight: 600;">No active university exams available.</p>
+            <!-- Executive Welcome Banner -->
+            <div class="hero-banner">
+                <div style="position:relative;z-index:1;">
+                    <span class="badge" style="background:rgba(255,255,255,0.16);color:#e0e7ff;margin-bottom:10px;">NexaAssess Candidate Suite</span>
+                    <h2 style="margin:0 0 6px;font-size:1.85rem;font-weight:800;letter-spacing:-0.02em;">
+                        Welcome back, <span th:text="${user.fullName}">Candidate</span>
+                    </h2>
+                    <p style="margin:0;color:#cbd5e1;font-size:0.94rem;max-width:560px;">
+                        <span th:text="${user.department != null && !user.department.isBlank() ? user.department : 'All Tracks'}">Software Engineering</span>
+                        <span th:if="${user.registrationNumber != null && !user.registrationNumber.isBlank()}" th:text="' • ID: ' + ${user.registrationNumber}"></span>
+                    </p>
+                </div>
+                <div style="display:flex;gap:10px;position:relative;z-index:1;flex-wrap:wrap;">
+                    <a href="/exams" class="btn btn-cyan"><i data-lucide="compass"></i> Browse All Exams</a>
+                    <a href="/leaderboard" class="btn btn-outline" style="background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.22);color:#fff;">
+                        <i data-lucide="trophy"></i> Rankings
+                    </a>
+                </div>
             </div>
 
-            <div th:unless="${universityExams == null || universityExams.isEmpty()}" style="display: flex; flex-direction: column; gap: 16px;">
-                <div th:each="ex : ${universityExams}" style="background: #f8fafc; border: 1.5px solid #e2e8f0; padding: 20px; border-radius: 14px; display: flex; justify-content: space-between; align-items: center;">
+            <!-- KPI Row -->
+            <div class="kpi-grid">
+                <div class="kpi-card">
                     <div>
-                        <h4 style="margin: 0 0 4px 0; font-size: 1.1rem; color: #0f172a;" th:text="${ex.title}">Java Final Exam</h4>
-                        <p style="margin: 0; font-size: 0.88rem; color: #64748b;" th:text="${ex.description}">Description...</p>
-                        <div style="font-size: 0.8rem; color: #4f46e5; margin-top: 6px; font-weight: 700;" th:text="'Duration: ' + ${ex.timeLimitMinutes} + ' mins'">30 mins</div>
+                        <div class="kpi-label">Completed Exams</div>
+                        <div class="kpi-value" th:text="${totalCompleted}">0</div>
+                        <div class="kpi-meta"><span th:text="${passedCount}">0</span> passed</div>
                     </div>
-                    <a th:href="@{'/exam/' + ${ex.id}}" class="btn-primary" style="padding: 10px 20px; font-size: 0.9rem; text-decoration: none; width: auto;">Start Exam</a>
+                    <div class="kpi-icon" style="background:var(--primary-soft);color:var(--primary);"><i data-lucide="check-square"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Average Score</div>
+                        <div class="kpi-value"><span th:text="${avgScore}">0</span>%</div>
+                        <div class="kpi-meta">Best: <span th:text="${bestScore}">0</span>%</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--cyan-soft);color:#0891b2;"><i data-lucide="trending-up"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Pass Rate</div>
+                        <div class="kpi-value"><span th:text="${passRate}">0</span>%</div>
+                        <div class="kpi-meta">Threshold-verified</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--emerald-soft);color:#059669;"><i data-lucide="award"></i></div>
+                </div>
+                <div class="kpi-card">
+                    <div>
+                        <div class="kpi-label">Entry Applications</div>
+                        <div class="kpi-value" th:text="${applications != null ? applications.size() : 0}">0</div>
+                        <div class="kpi-meta">Active admissions</div>
+                    </div>
+                    <div class="kpi-icon" style="background:var(--violet-soft);color:var(--violet);"><i data-lucide="graduation-cap"></i></div>
                 </div>
             </div>
-        </div>
 
-        <!-- 2. University Entry Tests Section -->
-        <div style="background: white; padding: 32px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #06b6d4;">
-            <h3 style="font-size: 1.35rem; margin: 0 0 6px 0; color: #0f172a;">2. University Entry Tests</h3>
-            <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 24px;">Scheduled admission tests from different universities.</p>
-
-            <div th:if="${entryTests == null || entryTests.isEmpty()}" style="text-align: center; padding: 20px; color: #64748b;">
-                <p style="font-weight: 600;">No entry tests currently posted.</p>
-            </div>
-
-            <div th:unless="${entryTests == null || entryTests.isEmpty()}" style="display: flex; flex-direction: column; gap: 16px;">
-                <div th:each="et : ${entryTests}" style="background: #f8fafc; border: 1.5px solid #e2e8f0; padding: 20px; border-radius: 14px;">
-                    <span style="background: #e0e7ff; color: #4338ca; padding: 3px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;" th:text="${et.institutionName != null ? et.institutionName : 'University'}">Foundation University</span>
-                    <h4 style="margin: 8px 0 4px 0; font-size: 1.1rem; color: #0f172a;" th:text="${et.title}">BS SE Entry Test</h4>
-                    <div style="font-size: 0.83rem; color: #334155; margin-bottom: 12px; font-weight: 600;">
-                        📅 Test Date: <span style="color: #0891b2;" th:text="${et.testDate != null ? #temporals.format(et.testDate, 'yyyy-MM-dd HH:mm') : 'Open'}">2026-11-15 10:00</span>
+            <div class="grid-main-side">
+                <!-- Left Column: Exams & Entry Tests -->
+                <div style="display:flex;flex-direction:column;gap:22px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">University &amp; Certification Exams</h3>
+                                <p class="card-sub">Proctored course finals and industry credentials.</p>
+                            </div>
+                            <a href="/exams" class="btn btn-outline btn-sm">View Catalog</a>
+                        </div>
+                        <div class="grid-2">
+                            <div class="exam-card" th:each="ex : ${universityExams}">
+                                <div>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                                        <span class="badge badge-primary">University</span>
+                                        <span class="badge" th:classappend="${ex.difficulty == 'HARD'} ? 'badge-danger' : (${ex.difficulty == 'EASY'} ? 'badge-success' : 'badge-warning')" th:text="${ex.difficulty}">MED</span>
+                                    </div>
+                                    <h4 style="margin:0 0 4px;font-size:1rem;" th:text="${ex.title}">Exam</h4>
+                                    <p style="margin:0;font-size:0.82rem;color:var(--text-muted);" th:text="${ex.description}">Desc</p>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                                    <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);" th:text="${ex.timeLimitMinutes} + ' mins • ' + ${ex.questions.size()} + ' Qs'">25m</span>
+                                    <a th:href="@{'/exam/' + ${ex.id}}" class="btn btn-primary btn-sm">Start Exam</a>
+                                </div>
+                            </div>
+                            <div class="exam-card" th:each="ex : ${certExams}">
+                                <div>
+                                    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px;">
+                                        <span class="badge badge-violet">Certification</span>
+                                        <span class="badge badge-neutral" th:text="'Pass ' + ${ex.passingPercentage} + '%'">Pass 70%</span>
+                                    </div>
+                                    <h4 style="margin:0 0 4px;font-size:1rem;" th:text="${ex.title}">Cert</h4>
+                                    <p style="margin:0;font-size:0.82rem;color:var(--text-muted);" th:text="${ex.description}">Desc</p>
+                                </div>
+                                <div style="display:flex;align-items:center;justify-content:space-between;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                                    <span style="font-size:0.78rem;font-weight:700;color:var(--text-muted);" th:text="${ex.timeLimitMinutes} + ' mins • ' + ${ex.questions.size()} + ' Qs'">20m</span>
+                                    <a th:href="@{'/exam/' + ${ex.id}}" class="btn btn-primary btn-sm" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);">Take Exam</a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
-                    <div style="display: flex; gap: 10px;">
-                        <form th:action="@{'/entry-tests/apply/' + ${et.id}}" method="post" style="flex: 1;">
-                            <button type="submit" class="btn-primary" style="background: #0891b2; padding: 8px; font-size: 0.85rem; width: 100%;">Apply</button>
-                        </form>
-                        <a th:href="@{'/exam/' + ${et.id}}" class="btn-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 8px; font-size: 0.85rem; background: linear-gradient(135deg, #7c3aed, #4f46e5);">Take Test</a>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <div>
+                                <h3 class="card-title">Practice Labs &amp; Entry Tests</h3>
+                                <p class="card-sub">Warm up in sandbox mode or apply for scheduled admission tests.</p>
+                            </div>
+                            <a href="/entry-tests" class="btn btn-outline btn-sm">Entry Tests Hub</a>
+                        </div>
+                        <div class="grid-2">
+                            <div class="exam-card" th:each="et : ${entryTests}">
+                                <div>
+                                    <span class="badge badge-cyan" th:text="${et.institutionName}">University</span>
+                                    <h4 style="margin:8px 0 4px;font-size:1rem;" th:text="${et.title}">Entry Test</h4>
+                                    <div style="font-size:0.79rem;color:var(--text-muted);font-weight:600;">
+                                        <span th:if="${et.testDate != null}" th:text="'Date: ' + ${#temporals.format(et.testDate, 'MMM dd, yyyy HH:mm')}">Date</span>
+                                        <span th:if="${et.negativeMarking}" class="badge badge-warning" style="margin-left:6px;">-0.25 Neg</span>
+                                    </div>
+                                </div>
+                                <div style="display:flex;gap:8px;margin-top:6px;">
+                                    <form th:if="${!appliedExamIds.contains(et.id)}" th:action="@{'/entry-tests/apply/' + ${et.id}}" method="post" style="flex:1;">
+                                        <button type="submit" class="btn btn-cyan btn-sm" style="width:100%;">Apply</button>
+                                    </form>
+                                    <span th:if="${appliedExamIds.contains(et.id)}" class="badge badge-success" style="align-self:center;padding:7px 12px;">Applied</span>
+                                    <a th:href="@{'/exam/' + ${et.id}}" class="btn btn-primary btn-sm" style="flex:1;">Take Test</a>
+                                </div>
+                            </div>
+                            <div class="exam-card" th:each="pm : ${practiceExams}">
+                                <div>
+                                    <span class="badge badge-success">Practice Mock</span>
+                                    <h4 style="margin:8px 0 4px;font-size:1rem;" th:text="${pm.title}">Mock</h4>
+                                    <p style="margin:0;font-size:0.82rem;color:var(--text-muted);" th:text="${pm.description}">Desc</p>
+                                </div>
+                                <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid var(--border-subtle);">
+                                    <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;">Unproctored • Unlimited</span>
+                                    <a th:href="@{'/exam/' + ${pm.id}}" class="btn btn-success btn-sm">Practice</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column: Notices + Quick History -->
+                <div style="display:flex;flex-direction:column;gap:22px;">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title"><i data-lucide="bell" style="width:16px;height:16px;vertical-align:-2px;color:var(--primary);"></i> Notice Board</h3>
+                        </div>
+                        <div th:if="${announcements == null || announcements.isEmpty()}" style="color:var(--text-muted);font-size:0.86rem;">No notices posted yet.</div>
+                        <div style="display:flex;flex-direction:column;gap:12px;">
+                            <div th:each="n : ${announcements}" style="padding:12px 14px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border);">
+                                <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:4px;">
+                                    <span class="badge" th:classappend="${n.priority == 'URGENT'} ? 'badge-danger' : (${n.priority == 'IMPORTANT'} ? 'badge-warning' : 'badge-primary')" th:text="${n.priority}">INFO</span>
+                                    <span style="font-size:0.72rem;color:var(--text-muted);" th:text="${#temporals.format(n.createdAt, 'MMM dd')}">Dec 24</span>
+                                </div>
+                                <div style="font-weight:700;font-size:0.88rem;margin-bottom:3px;" th:text="${n.title}">Notice</div>
+                                <div style="font-size:0.8rem;color:var(--text-muted);line-height:1.45;" th:text="${n.message}">Message</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Recent Transcripts</h3>
+                            <a href="/history" style="font-size:0.8rem;font-weight:700;color:var(--primary);">All &rarr;</a>
+                        </div>
+                        <div th:if="${attempts == null || attempts.isEmpty()}" style="color:var(--text-muted);font-size:0.85rem;text-align:center;padding:14px 0;">
+                            Take your first assessment to see verified scores here.
+                        </div>
+                        <div style="display:flex;flex-direction:column;gap:10px;">
+                            <div th:each="att,iter : ${attempts}" th:if="${iter.index < 4}" style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:var(--bg-surface-2);border-radius:11px;border:1px solid var(--border);">
+                                <div style="min-width:0;">
+                                    <div style="font-weight:700;font-size:0.84rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" th:text="${att.exam != null ? att.exam.title : 'Exam'}">Exam</div>
+                                    <div style="font-size:0.74rem;color:var(--text-muted);" th:text="${att.score} + '/' + ${att.totalQuestions} + ' • Grade ' + ${att.grade}">4/5</div>
+                                </div>
+                                <div style="display:flex;align-items:center;gap:8px;">
+                                    <span class="badge" th:classappend="${att.passed} ? 'badge-success' : 'badge-danger'" th:text="${att.percentage} + '%'">80%</span>
+                                    <a th:href="@{'/exam/review/' + ${att.id}}" title="Review Answers" class="btn btn-outline btn-sm" style="padding:5px 8px;"><i data-lucide="eye"></i></a>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
-        </div>
-
+        </main>
     </div>
-
-    <!-- Section 3: Attempt History & Transcripts -->
-    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);">
-        <h3 style="font-size: 1.4rem; margin: 0 0 8px 0; color: #0f172a;">3. Candidate Attempt History &amp; Transcripts</h3>
-        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">View your past examination scores and download verified official transcripts.</p>
-
-        <div th:if="${attempts == null || attempts.isEmpty()}" style="text-align: center; padding: 24px; color: #64748b;">
-            <p style="font-weight: 600;">You have not taken any exams yet.</p>
-        </div>
-
-        <table th:unless="${attempts == null || attempts.isEmpty()}" style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                <th style="padding: 14px;">Assessment Title</th>
-                <th style="padding: 14px;">Score</th>
-                <th style="padding: 14px;">Percentage</th>
-                <th style="padding: 14px;">Timestamp</th>
-                <th style="padding: 14px;">Action</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="att : ${attempts}" style="border-bottom: 1px solid #f1f5f9;">
-                <td style="padding: 16px 14px; font-weight: 700; color: #0f172a;" th:text="${att.exam != null ? att.exam.title : 'Assessment'}">Java Test</td>
-                <td style="padding: 16px 14px; font-weight: 600;" th:text="${att.score} + ' / ' + ${att.totalQuestions}">8 / 10</td>
-                <td style="padding: 16px 14px; font-weight: 700; color: #4f46e5;" th:text="${att.percentage} + '%'">80%</td>
-                <td style="padding: 16px 14px; color: #64748b; font-size: 0.9rem;" th:text="${att.attemptTime != null ? #temporals.format(att.attemptTime, 'yyyy-MM-dd HH:mm') : 'N/A'}">2026-11-13</td>
-                <td style="padding: 16px 14px;">
-                    <a th:href="@{'/exam/transcript/' + ${att.id}}" style="background: #0891b2; color: white; padding: 6px 14px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;">View Transcript</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
 </div>
 </body>
 </html>

@@ -1,75 +1,91 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('University Entry Tests Hub | Online Exam Module')}"></head>
+<head th:replace="~{fragments :: head('Entry Tests Hub | NexaAssess Enterprise')}"></head>
 <body>
-<!-- Student Navigation Bar -->
-<nav class="navbar" style="background: rgba(15, 23, 42, 0.95);">
-    <a href="/dashboard" class="nav-brand">
-        <span class="brand-badge" style="background: linear-gradient(135deg, #06b6d4, #4f46e5);">ST</span>
-        <span>Online Exam Module - Student Portal</span>
-    </a>
-    <div class="nav-links">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/entry-tests" style="background: rgba(255,255,255,0.1); color: white;">Entry Tests Hub</a>
-        <a href="/history">Transcripts</a>
-        <a href="/logout" class="nav-logout">Log Out</a>
-    </div>
-</nav>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('entry-tests')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('University Entry Tests Hub', ${user.fullName}, 'Candidate')}"></header>
 
-<div style="max-width: 1280px; margin: 40px auto; padding: 0 24px;">
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
 
-    <!-- Banner -->
-    <div style="background: linear-gradient(135deg, #0f172a 0%, #0891b2 55%, #3b82f6 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(8, 145, 178, 0.35); margin-bottom: 36px;">
-        <span class="pill-tag" style="background: rgba(255,255,255,0.2);">Admissions &amp; Entrance Portal</span>
-        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">University Entry Tests Hub</h1>
-        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">
-            Browse scheduled entrance tests from different universities, view test dates and times, submit your application in real time, and take exams online.
-        </p>
-    </div>
-
-    <!-- Entry Tests List Grid -->
-    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);">
-        <h3 style="font-size: 1.4rem; margin: 0 0 8px 0; color: #0f172a;">Available University Entry Tests</h3>
-        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">Select an entry test to apply or take the exam.</p>
-
-        <div th:if="${entryTests == null || entryTests.isEmpty()}" style="text-align: center; padding: 50px; color: #64748b;">
-            <p style="font-weight: 700; font-size: 1.15rem; margin-bottom: 8px;">No entry tests currently published by universities.</p>
-            <p style="font-size: 0.9rem;">Log in to the Admin Portal (`/login/admin`) to publish an entry test with a university name and scheduled date/time!</p>
-        </div>
-
-        <div th:unless="${entryTests == null || entryTests.isEmpty()}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 24px;">
-            <div th:each="et : ${entryTests}" style="background: #f8fafc; border: 1.5px solid #e2e8f0; padding: 24px; border-radius: 16px; display: flex; flex-direction: column; justify-content: space-between;">
+            <div class="hero-banner" style="background:linear-gradient(125deg,#0f172a 0%,#0e7490 55%,#4f46e5 100%);">
                 <div>
-                    <span style="background: #e0e7ff; color: #4338ca; padding: 4px 12px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;" th:text="${et.institutionName != null ? et.institutionName : 'University Admission'}">Foundation University</span>
-                    <h4 style="font-size: 1.25rem; margin: 12px 0 6px 0; color: #0f172a;" th:text="${et.title}">BS Software Engineering Entry Test</h4>
-                    <p style="color: #64748b; font-size: 0.9rem; margin-bottom: 16px;" th:text="${et.description}">Syllabus description...</p>
-
-                    <div style="background: #e2e8f0; padding: 14px; border-radius: 12px; margin-bottom: 20px; font-size: 0.88rem; color: #1e293b; font-weight: 600;">
-                        <div>⏱ Time Limit: <span style="color: #4f46e5;" th:text="${et.timeLimitMinutes} + ' mins'">30 mins</span></div>
-                        <div style="margin-top: 6px;">📅 Test Date &amp; Time: <span style="color: #0891b2;" th:text="${et.testDate != null ? #temporals.format(et.testDate, 'yyyy-MM-dd HH:mm') : 'Open Access'}">2026-11-15 10:00</span></div>
-                    </div>
-                </div>
-
-                <div style="display: flex; gap: 10px;">
-                    <!-- Real-Time Apply Button / Applied Badge -->
-                    <div style="flex: 1;">
-                        <th:block th:if="${appliedExamIds.contains(et.id)}">
-                            <button type="button" disabled style="width: 100%; background: #10b981; color: white; border: none; padding: 10px; border-radius: 10px; font-weight: 700; font-size: 0.9rem; cursor: not-allowed;">Applied ✓</button>
-                        </th:block>
-                        <th:block th:unless="${appliedExamIds.contains(et.id)}">
-                            <form th:action="@{'/entry-tests/apply/' + ${et.id}}" method="post">
-                                <button type="submit" class="btn-primary" style="background: #0891b2; padding: 10px; font-size: 0.9rem; width: 100%;">Apply Now</button>
-                            </form>
-                        </th:block>
-                    </div>
-
-                    <!-- Take Exam Button -->
-                    <a th:href="@{'/exam/' + ${et.id}}" class="btn-primary" style="flex: 1; text-align: center; text-decoration: none; padding: 10px; font-size: 0.9rem; background: linear-gradient(135deg, #7c3aed, #4f46e5);">Take Test</a>
+                    <span class="badge" style="background:rgba(255,255,255,0.18);color:#fff;margin-bottom:8px;">Admissions Portal</span>
+                    <h2 style="margin:0 0 6px;font-size:1.7rem;font-weight:800;">Official University Entry Tests</h2>
+                    <p style="margin:0;color:#e0f2fe;font-size:0.92rem;">Apply to scheduled admission exams, download instant printable Admit Cards, and launch tests when open.</p>
                 </div>
             </div>
-        </div>
-    </div>
 
+            <div class="grid-2" style="margin-bottom:26px;">
+                <div class="exam-card" th:each="et : ${entryTests}">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+                            <span class="badge badge-cyan" th:text="${et.institutionName}">University</span>
+                            <span th:if="${appliedExamIds.contains(et.id)}" class="badge badge-success">
+                                <i data-lucide="check" style="width:12px;height:12px;"></i>
+                                <span th:text="${applicationByExamId.get(et.id).status}">APPLIED</span>
+                            </span>
+                        </div>
+                        <h3 style="margin:0 0 6px;font-size:1.12rem;" th:text="${et.title}">Entry Test</h3>
+                        <p style="margin:0 0 12px;font-size:0.86rem;color:var(--text-muted);" th:text="${et.description}">Desc</p>
+                        <div class="exam-meta-row">
+                            <span><i data-lucide="calendar" style="width:14px;height:14px;vertical-align:-2px;"></i> <span th:text="${et.testDate != null ? #temporals.format(et.testDate, 'MMM dd, yyyy HH:mm') : 'Flexible Schedule'}">Date</span></span>
+                            <span><i data-lucide="clock" style="width:14px;height:14px;vertical-align:-2px;"></i> <span th:text="${et.timeLimitMinutes} + ' mins'">30m</span></span>
+                            <span th:if="${et.negativeMarking}" class="badge badge-warning">-0.25 Negative Marking</span>
+                        </div>
+                    </div>
+                    <div style="display:flex;gap:10px;padding-top:12px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;">
+                        <form th:if="${!appliedExamIds.contains(et.id)}" th:action="@{'/entry-tests/apply/' + ${et.id}}" method="post" style="flex:1;">
+                            <button type="submit" class="btn btn-cyan" style="width:100%;">Apply Now</button>
+                        </form>
+                        <a th:if="${appliedExamIds.contains(et.id)}" th:href="@{'/entry-tests/admit-card/' + ${applicationByExamId.get(et.id).id}}" class="btn btn-outline" style="flex:1;">
+                            <i data-lucide="ticket"></i> Admit Card
+                        </a>
+                        <a th:href="@{'/exam/' + ${et.id}}" class="btn btn-primary" style="flex:1;">Launch Test</a>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">My Admission Applications</h3>
+                </div>
+                <div th:if="${applications == null || applications.isEmpty()}" style="color:var(--text-muted);text-align:center;padding:24px;">
+                    You haven't applied to any entry tests yet.
+                </div>
+                <div class="table-wrap" th:unless="${applications == null || applications.isEmpty()}">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Admit Code</th>
+                            <th>Institution</th>
+                            <th>Entry Test</th>
+                            <th>Applied On</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="app : ${applications}">
+                            <td class="mono" style="font-weight:700;" th:text="${app.admitCardCode}">ADM-00001</td>
+                            <td th:text="${app.exam != null ? app.exam.institutionName : 'N/A'}">Uni</td>
+                            <td style="font-weight:700;" th:text="${app.exam != null ? app.exam.title : 'Test'}">Test</td>
+                            <td th:text="${#temporals.format(app.applicationDate, 'MMM dd, yyyy HH:mm')}">Date</td>
+                            <td>
+                                <span class="badge" th:classappend="${app.status == 'APPROVED'} ? 'badge-success' : (${app.status == 'REJECTED'} ? 'badge-danger' : 'badge-primary')" th:text="${app.status}">APPLIED</span>
+                            </td>
+                            <td>
+                                <a th:href="@{'/entry-tests/admit-card/' + ${app.id}}" class="btn btn-outline btn-sm"><i data-lucide="printer"></i> Print Slip</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
 </div>
 </body>
 </html>

@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Saved Bookmarks | NexaAssess Enterprise')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('bookmarks')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Saved Assessments', ${user.fullName}, 'Candidate')}"></header>
+
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Updated</span></div>
+
+            <div th:if="${savedExams == null || savedExams.isEmpty()}" class="card" style="text-align:center;padding:52px;">
+                <div class="kpi-icon" style="background:var(--primary-soft);color:var(--primary);margin:0 auto 14px;width:54px;height:54px;"><i data-lucide="bookmark"></i></div>
+                <h3 style="margin:0 0 6px;">No Bookmarks Yet</h3>
+                <p style="color:var(--text-muted);margin:0 0 18px;">Save any assessment from the Exam Catalog to revisit and practice it anytime.</p>
+                <a href="/exams" class="btn btn-primary">Browse Exam Catalog</a>
+            </div>
+
+            <div class="grid-3" th:unless="${savedExams == null || savedExams.isEmpty()}">
+                <div class="exam-card" th:each="s : ${savedExams}">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+                            <span class="badge badge-primary" th:text="${s.exam.examType}">TYPE</span>
+                            <form th:action="@{'/bookmarks/toggle/' + ${s.exam.id}}" method="post">
+                                <button type="submit" class="btn btn-danger btn-sm" style="padding:5px 9px;" title="Remove Bookmark"><i data-lucide="bookmark-minus"></i></button>
+                            </form>
+                        </div>
+                        <h3 style="margin:0 0 6px;font-size:1.05rem;" th:text="${s.exam.title}">Exam</h3>
+                        <p style="margin:0;font-size:0.83rem;color:var(--text-muted);" th:text="${s.exam.description}">Desc</p>
+                    </div>
+                    <div style="padding-top:12px;border-top:1px solid var(--border-subtle);display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-size:0.78rem;color:var(--text-muted);font-weight:600;" th:text="${s.exam.timeLimitMinutes} + ' mins'">30m</span>
+                        <a th:href="@{'/exam/' + ${s.exam.id}}" class="btn btn-primary btn-sm">Launch Exam &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

@@ -1,64 +1,133 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Online Examination')}"></head>
-<body style="background: radial-gradient(circle at top left, #e0e7ff 0%, #f1f5f9 45%, #cffafe 100%); min-height: 100vh; display: flex; flex-direction: column; justify-content: center;">
+<head th:replace="~{fragments :: head('NexaAssess | Enterprise Online Examination & Assessment Platform')}"></head>
+<body>
+<nav th:replace="~{fragments :: navbar}"></nav>
 
-<div style="max-width: 1050px; margin: 0 auto; padding: 40px 24px; text-align: center;">
-
-    <!-- Hero Header -->
-    <div style="margin-bottom: 40px;">
-        <span class="pill-tag" style="background: #e0e7ff; color: #4338ca; margin-bottom: 12px; display: inline-block;">Enterprise Examination &amp; Interview Suite</span>
-        <h1 style="font-size: 2.8rem; font-weight: 800; color: #0f172a; margin: 0 0 12px 0; letter-spacing: -1px;">
-            Online Examination
-        </h1>
-        <p style="color: #475569; font-size: 1.12rem; max-width: 650px; margin: 0 auto;">
-            Select your portal below to sign in or create a new account for student evaluations or administrative exam creation and grading.
-        </p>
-    </div>
-
-    <!-- Dual Portal Cards Grid -->
-    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 32px; text-align: left;">
-
-        <!-- Student / Candidate Portal Card -->
-        <div style="background: white; padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08); border-top: 6px solid #06b6d4; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <span style="background: #cffafe; color: #0e7490; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">Candidate Track</span>
-                <h2 style="font-size: 1.7rem; color: #0f172a; margin: 16px 0 12px 0;">Student &amp; Candidate Portal</h2>
-                <p style="color: #64748b; line-height: 1.6; margin-bottom: 32px;">
-                    Take timed entry tests, attempt quizzes with live countdown timers, and view your verified historical transcripts and scores.
-                </p>
-            </div>
-            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-                <a href="/login/student" style="flex: 1; text-align: center; background: linear-gradient(135deg, #0891b2, #06b6d4); color: white; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 8px 16px rgba(6, 182, 212, 0.3);">
-                    Sign In
+<!-- Hero Section -->
+<section style="background:radial-gradient(circle at 20% 20%, #1e1b4b 0%, #0b1120 55%, #071b2e 100%);color:#fff;padding:86px 5% 94px;position:relative;overflow:hidden;">
+    <div style="max-width:1240px;margin:0 auto;display:grid;grid-template-columns:1.25fr 0.9fr;gap:48px;align-items:center;">
+        <div>
+            <span class="badge" style="background:rgba(6,182,212,0.18);color:#67e8f9;border:1px solid rgba(103,232,249,0.3);padding:6px 14px;margin-bottom:20px;">
+                Enterprise Assessment Suite v2.0
+            </span>
+            <h1 style="font-size:clamp(2.2rem,4.2vw,3.6rem);font-weight:800;line-height:1.08;letter-spacing:-0.03em;margin:0 0 18px;">
+                Next-generation exams built for <span style="background:linear-gradient(90deg,#818cf8,#22d3ee);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">high-trust institutions</span>.
+            </h1>
+            <p style="font-size:1.06rem;color:#cbd5e1;line-height:1.65;max-width:580px;margin:0 0 30px;">
+                Deliver proctored university finals, competitive entry tests, and industry certifications with real-time tab monitoring, intelligent grading strategies, instant answer reviews, and cryptographically referenced transcripts.
+            </p>
+            <div style="display:flex;flex-wrap:wrap;gap:14px;">
+                <a href="/login/student" class="btn btn-primary btn-lg">
+                    <i data-lucide="arrow-right"></i> Launch Candidate Portal
                 </a>
-                <a href="/register" style="flex: 1; text-align: center; background: #f8fafc; color: #0e7490; border: 1.5px solid #cbd5e1; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none;">
-                    Create Account
+                <a href="/register" class="btn btn-outline btn-lg" style="background:rgba(255,255,255,0.06);border-color:rgba(255,255,255,0.2);color:#fff;">
+                    Create Candidate Account
                 </a>
             </div>
         </div>
-
-        <!-- Admin & Faculty Portal Card -->
-        <div style="background: white; padding: 40px; border-radius: 24px; box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08); border-top: 6px solid #7c3aed; display: flex; flex-direction: column; justify-content: space-between;">
-            <div>
-                <span style="background: #f3e8ff; color: #6d28d9; padding: 6px 14px; border-radius: 999px; font-size: 0.78rem; font-weight: 700; text-transform: uppercase;">Faculty Track</span>
-                <h2 style="font-size: 1.7rem; color: #0f172a; margin: 16px 0 12px 0;">Admin &amp; Faculty Portal</h2>
-                <p style="color: #64748b; line-height: 1.6; margin-bottom: 32px;">
-                    Publish exams, configure multiple-choice question banks, review student submissions, and adjust candidate marks &amp; remarks.
-                </p>
+        <!-- Executive Metric Panel -->
+        <div style="background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.12);backdrop-filter:blur(16px);border-radius:22px;padding:28px;">
+            <div style="font-size:0.75rem;text-transform:uppercase;letter-spacing:0.1em;color:#94a3b8;font-weight:700;margin-bottom:18px;">Live Platform Telemetry</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
+                    <div style="font-size:1.9rem;font-weight:800;color:#818cf8;" th:text="${totalExams}">5</div>
+                    <div style="font-size:0.78rem;color:#cbd5e1;font-weight:600;">Active Assessments</div>
+                </div>
+                <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
+                    <div style="font-size:1.9rem;font-weight:800;color:#22d3ee;" th:text="${totalCandidates}">1</div>
+                    <div style="font-size:0.78rem;color:#cbd5e1;font-weight:600;">Registered Candidates</div>
+                </div>
+                <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
+                    <div style="font-size:1.9rem;font-weight:800;color:#34d399;" th:text="${totalAttempts}">0</div>
+                    <div style="font-size:0.78rem;color:#cbd5e1;font-weight:600;">Graded Submissions</div>
+                </div>
+                <div style="background:rgba(15,23,42,0.55);border:1px solid rgba(255,255,255,0.08);border-radius:14px;padding:18px;">
+                    <div style="font-size:1.9rem;font-weight:800;color:#fbbf24;">99.9%</div>
+                    <div style="font-size:0.78rem;color:#cbd5e1;font-weight:600;">Async Audit Uptime</div>
+                </div>
             </div>
-            <div style="display: flex; gap: 14px; flex-wrap: wrap;">
-                <a href="/login/admin" style="flex: 1; text-align: center; background: linear-gradient(135deg, #7c3aed, #4f46e5); color: white; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none; box-shadow: 0 8px 16px rgba(124, 58, 237, 0.3);">
-                    Sign In
-                </a>
-                <a href="/register" style="flex: 1; text-align: center; background: #f8fafc; color: #6d28d9; border: 1.5px solid #cbd5e1; padding: 14px 20px; border-radius: 12px; font-weight: 700; text-decoration: none;">
-                    Create Account
-                </a>
+            <div style="margin-top:18px;padding-top:16px;border-top:1px solid rgba(255,255,255,0.08);display:flex;align-items:center;justify-content:space-between;font-size:0.8rem;color:#94a3b8;">
+                <span><i data-lucide="shield-check" style="width:14px;height:14px;vertical-align:-2px;color:#34d399;"></i> Proctoring Engine Active</span>
+                <a href="/login/admin" style="color:#67e8f9;font-weight:700;">Admin Console &rarr;</a>
             </div>
         </div>
-
     </div>
-</div>
+</section>
 
+<!-- Capabilities Strip -->
+<section style="max-width:1240px;margin:52px auto;padding:0 24px;">
+    <div style="text-align:center;max-width:680px;margin:0 auto 38px;">
+        <span class="badge badge-primary" style="margin-bottom:10px;">Enterprise Architecture</span>
+        <h2 style="font-size:2rem;font-weight:800;margin:0 0 10px;letter-spacing:-0.02em;">Everything a multinational assessment suite needs</h2>
+        <p style="color:var(--text-muted);font-size:0.98rem;margin:0;">Built on Spring Boot 3.4, Java 21, SQL Server, Strategy &amp; Factory Design Patterns, and asynchronous audit workers.</p>
+    </div>
+    <div class="grid-3">
+        <div class="card">
+            <div class="kpi-icon" style="background:var(--primary-soft);color:var(--primary);margin-bottom:14px;">
+                <i data-lucide="shield-alert"></i>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Smart Proctoring Guard</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem;line-height:1.55;">Detects tab switches and focus loss in real time, warns candidates, and flags suspicious submissions for faculty review.</p>
+        </div>
+        <div class="card">
+            <div class="kpi-icon" style="background:var(--cyan-soft);color:#0891b2;margin-bottom:14px;">
+                <i data-lucide="cpu"></i>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Dual Grading Strategies</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem;line-height:1.55;">Swap seamlessly between Standard Grading and Negative Marking (-0.25 penalty) per exam with full topic-wise breakdowns.</p>
+        </div>
+        <div class="card">
+            <div class="kpi-icon" style="background:var(--emerald-soft);color:#059669;margin-bottom:14px;">
+                <i data-lucide="file-badge"></i>
+            </div>
+            <h3 style="margin:0 0 8px;font-size:1.05rem;">Verified Transcripts &amp; Admit Cards</h3>
+            <p style="margin:0;color:var(--text-muted);font-size:0.88rem;line-height:1.55;">Generate executive print-ready transcripts with verification codes, plus instant roll number admit cards for entry tests.</p>
+        </div>
+    </div>
+</section>
+
+<!-- Featured Exams -->
+<section style="max-width:1240px;margin:0 auto 56px;padding:0 24px;" th:if="${featuredExams != null && !featuredExams.isEmpty()}">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:22px;flex-wrap:wrap;gap:12px;">
+        <div>
+            <h2 style="font-size:1.5rem;font-weight:800;margin:0;">Featured Assessments</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin:4px 0 0;">Sign in as a candidate to start any active exam or mock lab.</p>
+        </div>
+        <a href="/login/student" class="btn btn-outline btn-sm">Explore Full Catalog &rarr;</a>
+    </div>
+    <div class="grid-2">
+        <div class="exam-card" th:each="ex : ${featuredExams}">
+            <div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+                    <span class="badge badge-primary" th:text="${ex.examType}">EXAM</span>
+                    <span class="badge badge-neutral" th:text="${ex.category}">CS</span>
+                    <span class="badge" th:classappend="${ex.difficulty == 'HARD'} ? 'badge-danger' : (${ex.difficulty == 'EASY'} ? 'badge-success' : 'badge-warning')" th:text="${ex.difficulty}">MEDIUM</span>
+                </div>
+                <h3 style="margin:0 0 6px;font-size:1.08rem;" th:text="${ex.title}">Exam Title</h3>
+                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);line-height:1.5;" th:text="${ex.description}">Description</p>
+            </div>
+            <div style="display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--border-subtle);">
+                <div class="exam-meta-row">
+                    <span><i data-lucide="clock" style="width:14px;height:14px;vertical-align:-2px;"></i> <span th:text="${ex.timeLimitMinutes} + ' mins'">30m</span></span>
+                    <span><i data-lucide="list-checks" style="width:14px;height:14px;vertical-align:-2px;"></i> <span th:text="${ex.questions != null ? ex.questions.size() : 0} + ' Qs'">5 Qs</span></span>
+                </div>
+                <a href="/login/student" class="btn btn-primary btn-sm">Take Exam</a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer style="background:#0b1120;color:#94a3b8;padding:34px 5%;border-top:1px solid rgba(255,255,255,0.08);">
+    <div style="max-width:1240px;margin:0 auto;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:14px;font-size:0.85rem;">
+        <div><strong style="color:#fff;">NexaAssess Enterprise</strong> &mdash; SCD Lab Semester Project Upgraded Edition</div>
+        <div style="display:flex;gap:18px;">
+            <a href="/login/student" style="color:#cbd5e1;">Candidate Portal</a>
+            <a href="/login/admin" style="color:#cbd5e1;">Admin Console</a>
+            <a href="/contact" style="color:#cbd5e1;">Support Desk</a>
+        </div>
+    </div>
+</footer>
 </body>
 </html>

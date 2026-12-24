@@ -1,60 +1,75 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Manage Exams | Online Exam Module')}"></head>
+<head th:replace="~{fragments :: head('Manage Exams | NexaAssess Admin')}"></head>
 <body>
-<!-- Admin Navbar -->
-<nav class="navbar" style="background: rgba(15, 23, 42, 0.95);">
-    <a href="/admin/dashboard" class="nav-brand">
-        <span class="brand-badge" style="background: linear-gradient(135deg, #8b5cf6, #4f46e5);">AD</span>
-        <span>Online Exam Module - Admin</span>
-    </a>
-    <div class="nav-links">
-        <a href="/admin/dashboard">Dashboard</a>
-        <a href="/admin/manage-exams" style="background: rgba(255,255,255,0.1); color: white;">Manage Exams</a>
-        <a href="/logout" class="nav-logout">Log Out</a>
-    </div>
-</nav>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: adminSidebar('manage-exams')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Manage Assessments', ${admin.username}, 'Admin')}"></header>
 
-<div style="max-width: 1100px; margin: 40px auto; padding: 0 24px;">
-    <!-- Banner -->
-    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #7c3aed 55%, #06b6d4 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(124, 58, 237, 0.35); margin-bottom: 32px;">
-        <span class="pill-tag" style="background: rgba(255,255,255,0.2);">Exam Catalog Control</span>
-        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">Published Examinations</h1>
-        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">View, inspect, or remove active entry tests and recruitment exams.</p>
-    </div>
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
 
-    <!-- Exams Table Card -->
-    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);">
+            <div class="card">
+                <div class="card-header" style="flex-wrap:wrap;">
+                    <div>
+                        <h3 class="card-title">All Configured Assessments</h3>
+                        <p class="card-sub">Toggle availability, manage question banks, duplicate drafts, or delete exams.</p>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <input type="text" id="examSearch" onkeyup="filterTableRows('examSearch','examsTable')" class="form-control" style="width:230px;" placeholder="Search exams...">
+                        <a href="/admin/create-exam" class="btn btn-primary"><i data-lucide="plus"></i> Create Exam</a>
+                    </div>
+                </div>
 
-        <div th:if="${exams.isEmpty()}" style="text-align: center; padding: 40px; color: #64748b;">
-            <p style="font-size: 1.1rem; font-weight: 600; margin-bottom: 16px;">No exams published yet.</p>
-            <a href="/admin/dashboard" class="btn-primary" style="display: inline-block; width: auto; padding: 12px 28px;">Create New Exam</a>
-        </div>
-
-        <table th:unless="${exams.isEmpty()}" style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                <th style="padding: 14px;">Exam Title</th>
-                <th style="padding: 14px;">Description</th>
-                <th style="padding: 14px;">Time Limit</th>
-                <th style="padding: 14px; text-align: center;">Actions</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="ex : ${exams}" style="border-bottom: 1px solid #f1f5f9; transition: background 0.2s;">
-                <td style="padding: 18px 14px; font-weight: 700; color: #0f172a;" th:text="${ex.title}">Java Test</td>
-                <td style="padding: 18px 14px; color: #334155; font-size: 0.95rem;" th:text="${ex.description}">Description</td>
-                <td style="padding: 18px 14px; font-weight: 600; color: #4f46e5;" th:text="${ex.timeLimitMinutes} + ' mins'">30 mins</td>
-                <td style="padding: 18px 14px; text-align: center;">
-                    <a th:href="@{'/admin/delete-exam/' + ${ex.id}}"
-                       onclick="return confirm('Are you sure you want to delete this exam?');"
-                       style="background: #fee2e2; color: #dc2626; padding: 8px 16px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; text-decoration: none;">
-                        Delete Exam
-                    </a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+                <div class="table-wrap">
+                    <table id="examsTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Assessment</th>
+                            <th>Type</th>
+                            <th>Config</th>
+                            <th>Questions</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="ex : ${exams}">
+                            <td>
+                                <div style="font-weight:800;" th:text="${ex.title}">Title</div>
+                                <div style="font-size:0.76rem;color:var(--text-muted);" th:text="${ex.category} + ' • ' + ${ex.timeLimitMinutes} + ' mins • Pass ' + ${ex.passingPercentage} + '%'">Meta</div>
+                            </td>
+                            <td>
+                                <span class="badge badge-primary" th:text="${ex.examType}">TYPE</span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:5px;flex-wrap:wrap;">
+                                    <span class="badge badge-neutral" th:text="${ex.difficulty}">MED</span>
+                                    <span th:if="${ex.negativeMarking}" class="badge badge-warning">Neg</span>
+                                    <span th:if="${ex.proctoringEnabled}" class="badge badge-cyan">Proctored</span>
+                                </div>
+                            </td>
+                            <td>
+                                <strong th:text="${ex.questions != null ? ex.questions.size() : 0}">0</strong> Qs
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${ex.active} ? 'badge-success' : 'badge-danger'" th:text="${ex.active ? 'ACTIVE' : 'PAUSED'}">ACTIVE</span>
+                            </td>
+                            <td>
+                                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                                    <a th:href="@{'/admin/exams/' + ${ex.id} + '/questions'}" class="btn btn-primary btn-sm"><i data-lucide="list-plus"></i> Questions</a>
+                                    <a th:href="@{'/admin/exams/' + ${ex.id} + '/toggle'}" class="btn btn-outline btn-sm" th:text="${ex.active ? 'Pause' : 'Activate'}">Pause</a>
+                                    <a th:href="@{'/admin/exams/' + ${ex.id} + '/duplicate'}" class="btn btn-outline btn-sm" title="Duplicate"><i data-lucide="copy"></i></a>
+                                    <a th:href="@{'/admin/delete-exam/' + ${ex.id}}" onclick="return confirm('Delete this assessment and its linked records?')" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i></a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
     </div>
 </div>
 </body>

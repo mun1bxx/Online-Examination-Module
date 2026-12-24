@@ -13,12 +13,15 @@ public class InterviewController {
     public String showInterviewDashboard(@RequestParam(name = "track", defaultValue = "technical") String track,
                                          HttpSession session,
                                          Model model) {
+        Admin admin = (Admin) session.getAttribute("loggedInAdmin");
         User user = (User) session.getAttribute("loggedInUser");
-        if (user == null || (!"ADMIN".equalsIgnoreCase(user.getRole()) && !"RECRUITER".equalsIgnoreCase(user.getRole()))) {
-            return "redirect:/login";
+
+        if (admin == null && (user == null || (!"ADMIN".equalsIgnoreCase(user.getRole()) && !"RECRUITER".equalsIgnoreCase(user.getRole())))) {
+            return "redirect:/login/admin";
         }
 
         model.addAttribute("activeTrack", track);
+        model.addAttribute("admin", admin);
         model.addAttribute("user", user);
         return "admin-interviews";
     }

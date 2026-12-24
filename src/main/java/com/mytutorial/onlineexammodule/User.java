@@ -22,6 +22,15 @@ public class User {
     private LocalDate birthDate;
     private String role = "CANDIDATE";
 
+    // Extended Candidate Profile fields
+    private String fullName;
+    private String department;
+    private String registrationNumber;
+    private String phone;
+    private String targetUniversity;
+    @Column(length = 500)
+    private String bio;
+
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.EAGER)
     private List<ExamAttempt> attempts = new ArrayList<>();
 
@@ -37,6 +46,18 @@ public class User {
     public void setBirthDate(LocalDate birthDate) { this.birthDate = birthDate; }
     public String getRole() { return role; }
     public void setRole(String role) { this.role = role; }
+    public String getFullName() { return fullName != null && !fullName.isBlank() ? fullName : username; }
+    public void setFullName(String fullName) { this.fullName = fullName; }
+    public String getDepartment() { return department; }
+    public void setDepartment(String department) { this.department = department; }
+    public String getRegistrationNumber() { return registrationNumber; }
+    public void setRegistrationNumber(String registrationNumber) { this.registrationNumber = registrationNumber; }
+    public String getPhone() { return phone; }
+    public void setPhone(String phone) { this.phone = phone; }
+    public String getTargetUniversity() { return targetUniversity; }
+    public void setTargetUniversity(String targetUniversity) { this.targetUniversity = targetUniversity; }
+    public String getBio() { return bio; }
+    public void setBio(String bio) { this.bio = bio; }
     public List<ExamAttempt> getAttempts() { return attempts; }
     public void setAttempts(List<ExamAttempt> attempts) { this.attempts = attempts; }
 }

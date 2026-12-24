@@ -1,65 +1,102 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Candidate Transcripts | Online Exam Module')}"></head>
+<head th:replace="~{fragments :: head('Transcripts &amp; History | NexaAssess Enterprise')}"></head>
 <body>
-<!-- Student Navigation Bar -->
-<nav class="navbar" style="background: rgba(15, 23, 42, 0.95);">
-    <a href="/dashboard" class="nav-brand">
-        <span class="brand-badge" style="background: linear-gradient(135deg, #06b6d4, #4f46e5);">ST</span>
-        <span>Online Exam Module - Student Portal</span>
-    </a>
-    <div class="nav-links">
-        <a href="/dashboard">Dashboard</a>
-        <a href="/entry-tests">Entry Tests Hub</a>
-        <a href="/history" style="background: rgba(255,255,255,0.1); color: white;">Transcripts</a>
-        <a href="/logout" class="nav-logout">Log Out</a>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('history')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Transcripts &amp; Performance History', ${user.fullName}, 'Candidate')}"></header>
+
+        <main class="page-content">
+            <div class="card" style="margin-bottom:22px;" th:if="${trendLabels != null && !trendLabels.isEmpty()}">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Score Progression Trend</h3>
+                        <p class="card-sub">Percentage performance across your completed assessments.</p>
+                    </div>
+                </div>
+                <canvas id="trendChart" height="90"></canvas>
+            </div>
+
+            <div class="card">
+                <div class="card-header" style="flex-wrap:wrap;">
+                    <div>
+                        <h3 class="card-title">Complete Attempt History</h3>
+                        <p class="card-sub">Click Review to inspect explanations or Transcript for an official printable sheet.</p>
+                    </div>
+                    <input type="text" id="histSearch" onkeyup="filterTableRows('histSearch','histTable')" class="form-control" style="max-width:260px;" placeholder="Filter attempts...">
+                </div>
+
+                <div th:if="${attempts == null || attempts.isEmpty()}" style="text-align:center;padding:38px;color:var(--text-muted);">
+                    No examination attempts recorded yet. <a href="/exams" style="color:var(--primary);font-weight:700;">Browse exams &rarr;</a>
+                </div>
+
+                <div class="table-wrap" th:unless="${attempts == null || attempts.isEmpty()}">
+                    <table id="histTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Assessment</th>
+                            <th>Score</th>
+                            <th>Percentage</th>
+                            <th>Grade</th>
+                            <th>Integrity</th>
+                            <th>Date</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="att : ${attempts}">
+                            <td class="mono" style="font-size:0.8rem;" th:text="${att.verificationCode}">NXA-000001</td>
+                            <td style="font-weight:700;" th:text="${att.exam != null ? att.exam.title : 'Assessment'}">Exam</td>
+                            <td th:text="${att.score} + ' / ' + ${att.totalQuestions}">4 / 5</td>
+                            <td>
+                                <span class="badge" th:classappend="${att.passed} ? 'badge-success' : 'badge-danger'" th:text="${att.percentage} + '%'">80%</span>
+                            </td>
+                            <td><strong th:text="${att.grade}">A</strong></td>
+                            <td>
+                                <span class="badge" th:classappend="${att.status == 'FLAGGED'} ? 'badge-danger' : (${att.status == 'REMARKED'} ? 'badge-warning' : 'badge-neutral')" th:text="${att.status}">OK</span>
+                            </td>
+                            <td style="color:var(--text-muted);font-size:0.82rem;" th:text="${att.attemptTime != null ? #temporals.format(att.attemptTime, 'MMM dd, yyyy HH:mm') : 'N/A'}">Date</td>
+                            <td style="display:flex;gap:6px;">
+                                <a th:href="@{'/exam/review/' + ${att.id}}" class="btn btn-outline btn-sm"><i data-lucide="eye"></i> Review</a>
+                                <a th:href="@{'/exam/transcript/' + ${att.id}}" class="btn btn-primary btn-sm"><i data-lucide="printer"></i> Transcript</a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
     </div>
-</nav>
-
-<div style="max-width: 1280px; margin: 40px auto; padding: 0 24px;">
-
-    <!-- Banner -->
-    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35); margin-bottom: 36px;">
-        <span class="pill-tag" style="background: rgba(255,255,255,0.2);">Academic Records</span>
-        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">Candidate Attempt History &amp; Transcripts</h1>
-        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">
-            Review your past exam performances, verified scores, and download official academic transcripts.
-        </p>
-    </div>
-
-    <!-- History Table -->
-    <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07);">
-        <h3 style="font-size: 1.4rem; margin: 0 0 8px 0; color: #0f172a;">Exam Attempt Records</h3>
-        <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">All completed university exams and entry test results.</p>
-
-        <div th:if="${attempts == null || attempts.isEmpty()}" style="text-align: center; padding: 30px; color: #64748b;">
-            <p style="font-weight: 600;">No exam attempts recorded yet.</p>
-        </div>
-
-        <table th:unless="${attempts == null || attempts.isEmpty()}" style="width: 100%; border-collapse: collapse; text-align: left;">
-            <thead>
-            <tr style="border-bottom: 2px solid #e2e8f0; color: #475569; font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.5px;">
-                <th style="padding: 14px;">Assessment Title</th>
-                <th style="padding: 14px;">Score</th>
-                <th style="padding: 14px;">Percentage</th>
-                <th style="padding: 14px;">Timestamp</th>
-                <th style="padding: 14px;">Official Transcript</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="att : ${attempts}" style="border-bottom: 1px solid #f1f5f9;">
-                <td style="padding: 16px 14px; font-weight: 700; color: #0f172a;" th:text="${att.exam != null ? att.exam.title : 'Assessment'}">Java Test</td>
-                <td style="padding: 16px 14px; font-weight: 600;" th:text="${att.score} + ' / ' + ${att.totalQuestions}">8 / 10</td>
-                <td style="padding: 16px 14px; font-weight: 700; color: #4f46e5;" th:text="${att.percentage} + '%'">80%</td>
-                <td style="padding: 16px 14px; color: #64748b; font-size: 0.9rem;" th:text="${att.attemptTime != null ? #temporals.format(att.attemptTime, 'yyyy-MM-dd HH:mm') : 'N/A'}">2026-11-13</td>
-                <td style="padding: 16px 14px;">
-                    <a th:href="@{'/exam/transcript/' + ${att.id}}" style="background: #0891b2; color: white; padding: 8px 16px; border-radius: 8px; text-decoration: none; font-weight: 600; font-size: 0.85rem;">View Transcript</a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
 </div>
+
+<script th:inline="javascript">
+    const labels = /*[[${trendLabels}]]*/ [];
+    const scores = /*[[${trendScores}]]*/ [];
+    const ctx = document.getElementById('trendChart');
+    if (ctx && labels.length > 0) {
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: labels,
+                datasets: [{
+                    label: 'Score %',
+                    data: scores,
+                    borderColor: '#4f46e5',
+                    backgroundColor: 'rgba(79, 70, 229, 0.14)',
+                    fill: true,
+                    tension: 0.35,
+                    pointRadius: 5,
+                    pointBackgroundColor: '#06b6d4'
+                }]
+            },
+            options: {
+                responsive: true,
+                scales: { y: { beginAtZero: true, max: 100 } }
+            }
+        });
+    }
+</script>
 </body>
 </html>

@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Notifications | NexaAssess Enterprise')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('notifications')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Notifications Center', ${user.fullName}, 'Candidate')}"></header>
+
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Updated</span></div>
+
+            <div class="card">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Your Alerts &amp; Activity Feed</h3>
+                        <p class="card-sub"><span th:text="${unreadCount}">0</span> unread notification(s)</p>
+                    </div>
+                    <form action="/notifications/read-all" method="post" th:if="${unreadCount > 0}">
+                        <button type="submit" class="btn btn-outline btn-sm"><i data-lucide="check-check"></i> Mark All Read</button>
+                    </form>
+                </div>
+
+                <div th:if="${notifications == null || notifications.isEmpty()}" style="text-align:center;padding:44px;color:var(--text-muted);">
+                    You're all caught up! Exam results, certificates, and alerts will appear here.
+                </div>
+
+                <div style="display:flex;flex-direction:column;gap:12px;" th:unless="${notifications == null || notifications.isEmpty()}">
+                    <div th:each="n : ${notifications}"
+                         style="padding:16px 18px;border-radius:14px;border:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;"
+                         th:styleappend="${!n.read} ? 'background:var(--primary-soft);border-color:rgba(79,70,229,0.3);' : 'background:var(--bg-surface-2);'">
+                        <div>
+                            <div style="display:flex;gap:8px;align-items:center;margin-bottom:5px;">
+                                <span class="badge" th:classappend="${n.type == 'CERT'} ? 'badge-success' : (${n.type == 'WARNING'} ? 'badge-danger' : 'badge-primary')" th:text="${n.type}">INFO</span>
+                                <span th:if="${!n.read}" class="badge badge-cyan">NEW</span>
+                                <span style="font-size:0.74rem;color:var(--text-muted);" th:text="${#temporals.format(n.createdAt, 'MMM dd, yyyy HH:mm')}">Date</span>
+                            </div>
+                            <div style="font-weight:800;font-size:0.95rem;margin-bottom:3px;" th:text="${n.title}">Title</div>
+                            <div style="font-size:0.85rem;color:var(--text-secondary);" th:text="${n.message}">Message</div>
+                        </div>
+                        <a th:if="${n.targetUrl != null && !n.targetUrl.isBlank()}" th:href="${n.targetUrl}" class="btn btn-outline btn-sm">Open &rarr;</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

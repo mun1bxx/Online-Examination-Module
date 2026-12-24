@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Results &amp; Remarks | NexaAssess Admin')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: adminSidebar('results')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Results, Remarks &amp; Integrity', ${admin.username}, 'Admin')}"></header>
+
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
+
+            <div class="card">
+                <div class="card-header" style="flex-wrap:wrap;">
+                    <div>
+                        <h3 class="card-title">All Candidate Submissions</h3>
+                        <p class="card-sub">Adjust scores with remark notes, inspect proctoring tab switches, or export full CSV.</p>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                        <input type="text" id="resSearch" onkeyup="filterTableRows('resSearch','resTable')" class="form-control" style="width:230px;" placeholder="Search candidate or exam...">
+                        <a href="/admin/results/export" class="btn btn-primary btn-sm"><i data-lucide="download"></i> Export CSV</a>
+                    </div>
+                </div>
+
+                <div th:if="${submissions == null || submissions.isEmpty()}" style="text-align:center;padding:34px;color:var(--text-muted);">
+                    No submissions recorded yet.
+                </div>
+
+                <div class="table-wrap" th:unless="${submissions == null || submissions.isEmpty()}">
+                    <table id="resTable" class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Candidate</th>
+                            <th>Assessment</th>
+                            <th>Score</th>
+                            <th>Integrity</th>
+                            <th>Adjust Score / Remarks</th>
+                            <th>View</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="sub : ${submissions}">
+                            <td class="mono" style="font-size:0.78rem;" th:text="${sub.verificationCode}">NXA-000001</td>
+                            <td>
+                                <div style="font-weight:700;" th:text="${sub.user != null ? sub.user.fullName : 'Unknown'}">Name</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);" th:text="${sub.user != null ? sub.user.email : ''}">email</div>
+                            </td>
+                            <td th:text="${sub.exam != null ? sub.exam.title : 'Exam'}">Exam</td>
+                            <td>
+                                <div style="font-weight:800;" th:text="${sub.score} + ' / ' + ${sub.totalQuestions}">4 / 5</div>
+                                <span class="badge" th:classappend="${sub.passed} ? 'badge-success' : 'badge-danger'" th:text="${sub.percentage} + '% (' + ${sub.grade} + ')'">80%</span>
+                            </td>
+                            <td>
+                                <span class="badge" th:classappend="${sub.status == 'FLAGGED'} ? 'badge-danger' : (${sub.status == 'REMARKED'} ? 'badge-warning' : 'badge-neutral')" th:text="${sub.status}">OK</span>
+                                <div style="font-size:0.72rem;color:var(--text-muted);margin-top:3px;" th:text="${sub.tabSwitchCount} + ' tab switches'">0</div>
+                            </td>
+                            <td>
+                                <form th:action="@{'/admin/remark/' + ${sub.id}}" method="post" style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                                    <input type="number" name="adjustedScore" th:value="${sub.score}" min="0" th:max="${sub.totalQuestions}" class="form-control" style="width:68px;padding:6px 8px;font-size:0.8rem;">
+                                    <input type="text" name="adminRemarks" th:value="${sub.adminRemarks}" placeholder="Remark note..." class="form-control" style="width:130px;padding:6px 8px;font-size:0.8rem;">
+                                    <select name="status" class="form-control" style="width:110px;padding:6px 8px;font-size:0.8rem;">
+                                        <option value="REMARKED" th:selected="${sub.status == 'REMARKED'}">REMARKED</option>
+                                        <option value="COMPLETED" th:selected="${sub.status == 'COMPLETED'}">COMPLETED</option>
+                                        <option value="FLAGGED" th:selected="${sub.status == 'FLAGGED'}">FLAGGED</option>
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+                                </form>
+                            </td>
+                            <td>
+                                <a th:href="@{'/exam/review/' + ${sub.id}}" class="btn btn-outline btn-sm"><i data-lucide="eye"></i></a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

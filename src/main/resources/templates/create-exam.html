@@ -1,98 +1,108 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Manage &amp; Create Exams | NexaCorp Workspace')}"></head>
+<head th:replace="~{fragments :: head('Create Assessment | NexaAssess Admin')}"></head>
 <body>
-<div th:replace="~{fragments :: dashboard-navbar}"></div>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: adminSidebar('create-exam')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Create New Assessment', ${admin.username}, 'Admin')}"></header>
 
-<div style="max-width: 1200px; margin: 40px auto; padding: 0 24px;">
-    <!-- Page Header Banner -->
-    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%); color: white; padding: 36px 44px; border-radius: 22px; box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35); margin-bottom: 36px;">
-        <span class="pill-tag">Faculty &amp; Recruiter Portal</span>
-        <h1 style="margin: 6px 0 8px 0; font-size: 2rem; font-weight: 800;">Exam &amp; Question Bank Manager</h1>
-        <p style="margin: 0; font-size: 1.02rem; opacity: 0.9;">
-            Configure timed academic entry tests or technical recruitment interviews, and attach structured multiple-choice questions.
-        </p>
-    </div>
-
-    <!-- Grid Layout: Create Exam vs Add Questions -->
-    <div style="display: grid; grid-template-columns: 1fr 1.3fr; gap: 32px; align-items: start;">
-
-        <!-- Section 1: Create New Exam Form -->
-        <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #4f46e5;">
-            <h3 style="font-size: 1.4rem; margin: 0 0 6px 0; color: #0f172a;">1. Create New Exam</h3>
-            <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">Define assessment parameters and time limits.</p>
-
-            <form action="/admin/create-exam" method="post" autocomplete="off">
-                <div class="form-group">
-                    <label>Exam Title / Module Name</label>
-                    <input type="text" name="title" placeholder="e.g. BS SE Entrance Test or Java Interview" required>
-                </div>
-                <div class="form-group">
-                    <label>Description &amp; Objectives</label>
-                    <textarea name="description" rows="3" placeholder="Briefly describe the scope of this test..." required></textarea>
-                </div>
-                <div class="form-group">
-                    <label>Time Limit (Minutes)</label>
-                    <input type="number" name="timeLimitMinutes" placeholder="30" min="5" max="180" required>
-                </div>
-
-                <button type="submit" class="btn-primary">Publish New Exam</button>
-            </form>
-        </div>
-
-        <!-- Section 2: Add Multiple-Choice Questions Form -->
-        <div style="background: white; padding: 36px; border-radius: 20px; box-shadow: 0 12px 30px rgba(15, 23, 42, 0.07); border-top: 5px solid #06b6d4;">
-            <h3 style="font-size: 1.4rem; margin: 0 0 6px 0; color: #0f172a;">2. Add Question to Exam</h3>
-            <p style="color: #64748b; font-size: 0.92rem; margin-bottom: 24px;">Select an active exam and attach multiple-choice questions.</p>
-
-            <form action="/admin/add-question" method="post" autocomplete="off">
-                <div class="form-group">
-                    <label>Select Target Exam</label>
-                    <select name="examId" class="form-group input" style="width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.98rem; font-family: inherit; background: #f8fafc;" required>
-                        <option value="" disabled selected>-- Choose an Exam --</option>
-                        <option th:each="ex : ${exams}" th:value="${ex.id}" th:text="${ex.title}"></option>
-                    </select>
-                </div>
-
-                <div class="form-group">
-                    <label>Question Statement</label>
-                    <textarea name="content" rows="2" placeholder="Enter the question prompt..." required></textarea>
-                </div>
-
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px;">
-                    <div class="form-group" style="margin-bottom: 12px;">
-                        <label>Option A</label>
-                        <input type="text" name="optionA" placeholder="Option A text" required>
+        <main class="page-content">
+            <div class="card" style="max-width:860px;margin:0 auto;">
+                <div class="card-header">
+                    <div>
+                        <h3 class="card-title">Assessment Builder (Factory Pattern)</h3>
+                        <p class="card-sub">Configure exam rules, grading strategy, proctoring, and scheduling. You'll add questions next.</p>
                     </div>
-                    <div class="form-group" style="margin-bottom: 12px;">
-                        <label>Option B</label>
-                        <input type="text" name="optionB" placeholder="Option B text" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 12px;">
-                        <label>Option C</label>
-                        <input type="text" name="optionC" placeholder="Option C text" required>
-                    </div>
-                    <div class="form-group" style="margin-bottom: 12px;">
-                        <label>Option D</label>
-                        <input type="text" name="optionD" placeholder="Option D text" required>
-                    </div>
+                    <a href="/admin/manage-exams" class="btn btn-outline btn-sm">Back to Exams</a>
                 </div>
 
-                <div class="form-group">
-                    <label>Correct Answer Key</label>
-                    <select name="correctAnswer" style="width: 100%; padding: 13px 16px; border: 1.5px solid var(--border); border-radius: 12px; font-size: 0.98rem; font-family: inherit; background: #f8fafc;" required>
-                        <option value="" disabled selected>-- Select Correct Option --</option>
-                        <option value="A">Option A</option>
-                        <option value="B">Option B</option>
-                        <option value="C">Option C</option>
-                        <option value="D">Option D</option>
-                    </select>
-                </div>
+                <form action="/admin/create-exam" method="post">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Assessment Title</label>
+                            <input type="text" name="title" class="form-control" placeholder="e.g. Cloud Computing Final Exam" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Assessment Type</label>
+                            <select name="examType" class="form-control" id="examTypeSelect" onchange="toggleEntryFields()">
+                                <option value="UNIVERSITY_EXAM">University Exam</option>
+                                <option value="ENTRY_TEST">University Entry Test</option>
+                                <option value="CERTIFICATION">Professional Certification</option>
+                                <option value="PRACTICE_MOCK">Practice Mock Lab</option>
+                            </select>
+                        </div>
+                    </div>
 
-                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #0891b2, #06b6d4);">Add Question to Bank</button>
-            </form>
-        </div>
+                    <div class="form-group">
+                        <label class="form-label">Description</label>
+                        <textarea name="description" rows="2" class="form-control" placeholder="Brief summary of topics covered..." required></textarea>
+                    </div>
 
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Category / Department</label>
+                            <input type="text" name="category" class="form-control" value="Computer Science">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Difficulty Level</label>
+                            <select name="difficulty" class="form-control">
+                                <option value="EASY">Easy</option>
+                                <option value="MEDIUM" selected>Medium</option>
+                                <option value="HARD">Hard</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Time Limit (Minutes)</label>
+                            <input type="number" name="timeLimitMinutes" class="form-control" value="30" min="5" max="240" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Passing Percentage (%)</label>
+                            <input type="number" name="passingPercentage" class="form-control" value="50" min="1" max="100" required>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Institution Name (Optional / Entry Tests)</label>
+                            <input type="text" name="institutionName" class="form-control" placeholder="e.g. Foundation University Islamabad">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Scheduled Test Date &amp; Time</label>
+                            <input type="datetime-local" name="testDate" class="form-control">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Max Attempts Per Candidate</label>
+                            <input type="number" name="maxAttempts" class="form-control" value="3" min="1" max="99">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Grading &amp; Integrity Rules</label>
+                            <div style="display:flex;flex-direction:column;gap:8px;padding:10px 12px;background:var(--bg-surface-2);border:1px solid var(--border);border-radius:10px;font-size:0.86rem;">
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" name="proctoringEnabled" value="true" checked> Enable Tab-Switch Proctoring Guard</label>
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" name="shuffleQuestions" value="true" checked> Randomize Question Order</label>
+                                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;"><input type="checkbox" name="negativeMarking" value="true"> Apply Negative Marking (-0.25 per wrong)</label>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label class="form-label">Candidate Briefing Instructions</label>
+                        <textarea name="instructions" rows="2" class="form-control" placeholder="Optional instructions shown at the top of the exam engine..."></textarea>
+                    </div>
+
+                    <div style="display:flex;gap:12px;justify-content:flex-end;">
+                        <a href="/admin/manage-exams" class="btn btn-outline">Cancel</a>
+                        <button type="submit" class="btn btn-primary btn-lg"><i data-lucide="arrow-right"></i> Create &amp; Add Questions</button>
+                    </div>
+                </form>
+            </div>
+        </main>
     </div>
 </div>
 </body>

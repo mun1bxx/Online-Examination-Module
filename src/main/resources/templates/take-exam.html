@@ -1,79 +1,288 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head(${exam.title} + ' | NexaCorp Examination')}"></head>
-<body>
-<div th:replace="~{fragments :: dashboard-navbar}"></div>
+<head th:replace="~{fragments :: head('Assessment Session | NexaAssess Enterprise')}"></head>
+<body style="background:var(--bg-body);">
 
-<div style="max-width: 900px; margin: 40px auto; padding: 0 24px;">
-    <!-- Exam Header Banner with Sticky Timer -->
-    <div style="background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%); color: white; padding: 32px 40px; border-radius: 20px; box-shadow: 0 20px 40px -15px rgba(79, 70, 229, 0.35); margin-bottom: 28px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+<!-- Sticky Exam Engine Topbar -->
+<div style="position:sticky;top:0;z-index:100;background:var(--bg-sidebar);color:#fff;padding:14px 28px;display:flex;align-items:center;justify-content:space-between;gap:16px;border-bottom:1px solid rgba(255,255,255,0.1);flex-wrap:wrap;">
+    <div style="display:flex;align-items:center;gap:14px;">
+        <span class="brand-mark" style="width:36px;height:36px;">NX</span>
         <div>
-            <span class="pill-tag" th:text="${exam.timeLimitMinutes} + ' Minutes Assessment'">Timed Evaluation</span>
-            <h1 style="margin: 6px 0 6px 0; font-size: 1.8rem; font-weight: 800;" th:text="${exam.title}">Exam Title</h1>
-            <p style="margin: 0; font-size: 0.98rem; opacity: 0.9;" th:text="${exam.description}">Exam Description</p>
-        </div>
-        <div style="background: rgba(15, 23, 42, 0.75); backdrop-filter: blur(8px); padding: 14px 24px; border-radius: 14px; border: 1px solid rgba(255,255,255,0.2); text-align: center;">
-            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #cbd5e1; font-weight: 700;">Time Remaining</div>
-            <div id="timerDisplay" style="font-size: 1.6rem; font-weight: 800; color: #38bdf8; font-family: monospace;">00:00</div>
+            <div style="font-weight:800;font-size:1rem;" th:text="${exam.title}">Assessment Title</div>
+            <div style="font-size:0.74rem;color:#94a3b8;">
+                <span th:text="${exam.category}">CS</span> • Attempt #<span th:text="${attemptNumber}">1</span>
+                <span th:if="${exam.negativeMarking}" style="color:#fbbf24;margin-left:8px;font-weight:700;">-0.25 Negative Marking</span>
+            </div>
         </div>
     </div>
 
-    <!-- Exam Form -->
-    <form id="examForm" th:action="@{'/exam/' + ${exam.id} + '/submit'}" method="post">
-        <div th:each="q, stat : ${questions}" style="background: white; padding: 32px; border-radius: 18px; box-shadow: 0 10px 25px rgba(15, 23, 42, 0.06); margin-bottom: 24px; border-left: 5px solid #4f46e5;">
-            <div style="font-weight: 700; color: #4f46e5; font-size: 0.85rem; text-transform: uppercase; margin-bottom: 8px;">
-                Question <span th:text="${stat.count}">1</span> of <span th:text="${questions.size()}">10</span>
-            </div>
-            <h3 style="font-size: 1.15rem; color: #0f172a; margin-top: 0; margin-bottom: 20px;" th:text="${q.content}">Question content goes here?</h3>
-
-            <div style="display: flex; flex-direction: column; gap: 12px;">
-                <label style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s;">
-                    <input type="radio" th:name="'question_' + ${q.id}" value="A" required style="accent-color: #4f46e5; width: 18px; height: 18px;">
-                    <span th:text="${q.optionA}" style="font-weight: 500;">Option A</span>
-                </label>
-                <label style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s;">
-                    <input type="radio" th:name="'question_' + ${q.id}" value="B" style="accent-color: #4f46e5; width: 18px; height: 18px;">
-                    <span th:text="${q.optionB}" style="font-weight: 500;">Option B</span>
-                </label>
-                <label style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s;">
-                    <input type="radio" th:name="'question_' + ${q.id}" value="C" style="accent-color: #4f46e5; width: 18px; height: 18px;">
-                    <span th:text="${q.optionC}" style="font-weight: 500;">Option C</span>
-                </label>
-                <label style="display: flex; align-items: center; gap: 12px; padding: 12px 16px; background: #f8fafc; border: 1.5px solid #e2e8f0; border-radius: 10px; cursor: pointer; transition: all 0.2s;">
-                    <input type="radio" th:name="'question_' + ${q.id}" value="D" style="accent-color: #4f46e5; width: 18px; height: 18px;">
-                    <span th:text="${q.optionD}" style="font-weight: 500;">Option D</span>
-                </label>
-            </div>
+    <div style="display:flex;align-items:center;gap:14px;">
+        <div style="display:flex;gap:4px;background:rgba(255,255,255,0.08);padding:4px;border-radius:8px;">
+            <button type="button" onclick="adjustFont(-1)" style="background:transparent;border:none;color:#fff;padding:4px 8px;cursor:pointer;font-weight:700;">A-</button>
+            <button type="button" onclick="adjustFont(1)" style="background:transparent;border:none;color:#fff;padding:4px 8px;cursor:pointer;font-weight:700;">A+</button>
         </div>
 
-        <div style="text-align: center; margin: 40px 0;">
-            <button type="submit" class="btn-primary" style="padding: 16px 48px; font-size: 1.1rem; border-radius: 14px;">Submit Examination</button>
+        <div th:if="${exam.proctoringEnabled}" id="proctorBadge" style="display:flex;align-items:center;gap:6px;background:rgba(16,185,129,0.18);color:#34d399;border:1px solid rgba(52,211,153,0.3);padding:6px 12px;border-radius:999px;font-size:0.78rem;font-weight:700;">
+            <i data-lucide="shield-check" style="width:14px;height:14px;"></i>
+            <span>Proctored • <span id="tabSwitchDisplay">0</span> warnings</span>
         </div>
-    </form>
+
+        <div id="timerBox" class="mono" style="background:rgba(79,70,229,0.3);border:1px solid rgba(129,140,248,0.4);padding:8px 16px;border-radius:10px;font-size:1.15rem;font-weight:800;letter-spacing:0.05em;">
+            <span id="timerDisplay">--:--</span>
+        </div>
+
+        <button type="button" onclick="confirmSubmit()" class="btn btn-success btn-sm">
+            <i data-lucide="send"></i> Finish &amp; Submit
+        </button>
+    </div>
 </div>
 
+<!-- Proctoring Warning Banner -->
+<div id="proctorAlert" style="display:none;max-width:1280px;margin:14px auto 0;padding:0 24px;">
+    <div class="alert alert-warning" style="margin:0;">
+        <i data-lucide="alert-triangle"></i>
+        <span><strong>Proctoring Warning:</strong> Tab switching detected! Switches recorded: <strong id="alertCount">0</strong> / 3. Reaching 3 violations flags your attempt for faculty audit.</span>
+    </div>
+</div>
+
+<form id="examForm" th:action="@{'/exam/' + ${exam.id} + '/submit'}" method="post">
+    <input type="hidden" name="tabSwitchCount" id="tabSwitchInput" value="0">
+    <input type="hidden" name="timeTakenSeconds" id="timeTakenInput" value="0">
+
+    <div style="max-width:1280px;margin:24px auto;padding:0 24px;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px;align-items:start;">
+        <!-- Active Question Area -->
+        <div>
+            <div th:if="${exam.instructions != null && !exam.instructions.isBlank()}" class="alert alert-info" style="font-size:0.84rem;">
+                <i data-lucide="info"></i><span th:text="${exam.instructions}">Instructions</span>
+            </div>
+
+            <div th:each="q,iter : ${questions}" th:id="'qcard-' + ${iter.index}" class="card question-slide"
+                 th:style="${iter.index == 0} ? 'display:block;' : 'display:none;'">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;padding-bottom:14px;border-bottom:1px solid var(--border-subtle);flex-wrap:wrap;gap:10px;">
+                    <div style="display:flex;align-items:center;gap:10px;">
+                        <span class="badge badge-primary" th:text="'Question ' + ${iter.index + 1} + ' of ' + ${questions.size()}">Q1</span>
+                        <span class="badge badge-neutral" th:text="${q.topic}">Topic</span>
+                        <span class="badge" th:classappend="${q.difficulty == 'HARD'} ? 'badge-danger' : (${q.difficulty == 'EASY'} ? 'badge-success' : 'badge-warning')" th:text="${q.difficulty}">MED</span>
+                    </div>
+                    <button type="button" class="btn btn-outline btn-sm" th:onclick="'toggleFlag(' + ${iter.index} + ')'" th:id="'flagbtn-' + ${iter.index}">
+                        <i data-lucide="flag"></i> Mark for Review
+                    </button>
+                </div>
+
+                <h2 class="q-text" style="font-size:1.18rem;line-height:1.55;font-weight:700;margin:0 0 22px;" th:text="${q.content}">Question content?</h2>
+
+                <div style="display:flex;flex-direction:column;gap:12px;">
+                    <label class="option-tile" th:onclick="'markAnswered(' + ${iter.index} + ')'">
+                        <input type="radio" th:name="'question_' + ${q.id}" value="A" style="display:none;" th:onchange="'markAnswered(' + ${iter.index} + ')'">
+                        <span class="opt-letter">A</span>
+                        <span class="q-opt-text" th:text="${q.optionA}">Option A</span>
+                    </label>
+                    <label class="option-tile" th:onclick="'markAnswered(' + ${iter.index} + ')'">
+                        <input type="radio" th:name="'question_' + ${q.id}" value="B" style="display:none;" th:onchange="'markAnswered(' + ${iter.index} + ')'">
+                        <span class="opt-letter">B</span>
+                        <span class="q-opt-text" th:text="${q.optionB}">Option B</span>
+                    </label>
+                    <label class="option-tile" th:onclick="'markAnswered(' + ${iter.index} + ')'">
+                        <input type="radio" th:name="'question_' + ${q.id}" value="C" style="display:none;" th:onchange="'markAnswered(' + ${iter.index} + ')'">
+                        <span class="opt-letter">C</span>
+                        <span class="q-opt-text" th:text="${q.optionC}">Option C</span>
+                    </label>
+                    <label class="option-tile" th:onclick="'markAnswered(' + ${iter.index} + ')'">
+                        <input type="radio" th:name="'question_' + ${q.id}" value="D" style="display:none;" th:onchange="'markAnswered(' + ${iter.index} + ')'">
+                        <span class="opt-letter">D</span>
+                        <span class="q-opt-text" th:text="${q.optionD}">Option D</span>
+                    </label>
+                </div>
+
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:18px;border-top:1px solid var(--border-subtle);">
+                    <button type="button" class="btn btn-outline" th:disabled="${iter.index == 0}" th:onclick="'goToQuestion(' + (${iter.index} - 1) + ')'">
+                        <i data-lucide="chevron-left"></i> Previous
+                    </button>
+                    <button type="button" th:if="${iter.index + 1 < questions.size()}" class="btn btn-primary" th:onclick="'goToQuestion(' + (${iter.index} + 1) + ')'">
+                        Next Question <i data-lucide="chevron-right"></i>
+                    </button>
+                    <button type="button" th:if="${iter.index + 1 == questions.size()}" class="btn btn-success" onclick="confirmSubmit()">
+                        <i data-lucide="check-circle-2"></i> Submit Assessment
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Navigator Palette -->
+        <aside class="card" style="position:sticky;top:86px;">
+            <h3 class="card-title" style="margin-bottom:6px;">Question Navigator</h3>
+            <p class="card-sub" style="margin-bottom:14px;"><span id="answeredCounter">0</span> of <span th:text="${questions.size()}">0</span> answered</p>
+
+            <div style="height:6px;background:var(--border);border-radius:999px;overflow:hidden;margin-bottom:16px;">
+                <div id="progressBar" style="height:100%;width:0%;background:linear-gradient(90deg,var(--primary),var(--cyan));transition:width 0.25s ease;"></div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:18px;">
+                <button type="button" th:each="q,iter : ${questions}" th:id="'navbtn-' + ${iter.index}"
+                        th:onclick="'goToQuestion(' + ${iter.index} + ')'"
+                        class="nav-pill-btn" th:classappend="${iter.index == 0} ? 'current' : ''"
+                        th:text="${iter.index + 1}">1</button>
+            </div>
+
+            <div style="display:flex;flex-direction:column;gap:6px;font-size:0.76rem;color:var(--text-muted);padding-top:12px;border-top:1px solid var(--border-subtle);">
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:12px;height:12px;border-radius:3px;background:#10b981;display:inline-block;"></span> Answered</div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:12px;height:12px;border-radius:3px;background:#f59e0b;display:inline-block;"></span> Marked for Review</div>
+                <div style="display:flex;align-items:center;gap:8px;"><span style="width:12px;height:12px;border-radius:3px;background:var(--bg-surface-2);border:1px solid var(--border);display:inline-block;"></span> Unanswered</div>
+            </div>
+
+            <div style="margin-top:14px;font-size:0.74rem;color:var(--text-muted);line-height:1.5;background:var(--bg-surface-2);padding:10px;border-radius:8px;">
+                <strong>Shortcuts:</strong> <span class="mono">A-D</span> answer, <span class="mono">N/P</span> next/prev, <span class="mono">F</span> flag
+            </div>
+        </aside>
+    </div>
+</form>
+
+<style>
+    .option-tile {
+        display: flex; align-items: center; gap: 14px; padding: 14px 16px;
+        border: 1.5px solid var(--border); border-radius: 12px;
+        background: var(--bg-surface-2); cursor: pointer;
+        transition: all 0.16s ease; font-size: 0.96rem;
+    }
+    .option-tile:hover { border-color: var(--primary); background: var(--primary-soft); }
+    .option-tile:has(input:checked) { border-color: var(--primary); background: var(--primary-soft); box-shadow: 0 0 0 2px rgba(79,70,229,0.2); }
+    .opt-letter {
+        width: 32px; height: 32px; border-radius: 8px; flex-shrink: 0;
+        background: var(--bg-surface); border: 1.5px solid var(--border);
+        display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 800; font-size: 0.85rem; color: var(--text-secondary);
+    }
+    .option-tile:has(input:checked) .opt-letter { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .nav-pill-btn {
+        height: 36px; border-radius: 8px; border: 1.5px solid var(--border);
+        background: var(--bg-surface-2); color: var(--text-main);
+        font-weight: 700; font-size: 0.82rem; cursor: pointer; transition: all 0.15s ease;
+    }
+    .nav-pill-btn.current { border-color: var(--primary); box-shadow: 0 0 0 2px rgba(79,70,229,0.28); }
+    .nav-pill-btn.answered { background: #10b981; color: #fff; border-color: #10b981; }
+    .nav-pill-btn.flagged { background: #f59e0b; color: #fff; border-color: #f59e0b; }
+</style>
+
 <script th:inline="javascript">
-    /*<![CDATA[*/
-    let totalMinutes = /*[[${exam.timeLimitMinutes}]]*/ 30;
-    let timeRemaining = totalMinutes * 60;
-    const timerDisplay = document.getElementById('timerDisplay');
-    const examForm = document.getElementById('examForm');
+    const totalQuestions = /*[[${questions.size()}]]*/ 0;
+    const totalSecondsLimit = /*[[${exam.timeLimitMinutes * 60}]]*/ 1800;
+    const proctoringEnabled = /*[[${exam.proctoringEnabled}]]*/ true;
+    let remaining = totalSecondsLimit;
+    let currentIndex = 0;
+    let tabSwitches = 0;
+    let answeredSet = new Set();
+    let flaggedSet = new Set();
+    let fontDelta = 0;
+    let isSubmitting = false;
 
-    const countdown = setInterval(() => {
-        let minutes = Math.floor(timeRemaining / 60);
-        let seconds = timeRemaining % 60;
+    function goToQuestion(idx) {
+        if (idx < 0 || idx >= totalQuestions) return;
+        document.getElementById('qcard-' + currentIndex).style.display = 'none';
+        document.getElementById('navbtn-' + currentIndex).classList.remove('current');
+        currentIndex = idx;
+        document.getElementById('qcard-' + currentIndex).style.display = 'block';
+        document.getElementById('navbtn-' + currentIndex).classList.add('current');
+    }
 
-        timerDisplay.textContent =
-            (minutes < 10 ? "0" : "") + minutes + ":" + (seconds < 10 ? "0" : "") + seconds;
+    function markAnswered(idx) {
+        answeredSet.add(idx);
+        const btn = document.getElementById('navbtn-' + idx);
+        if (!flaggedSet.has(idx)) btn.classList.add('answered');
+        document.getElementById('answeredCounter').textContent = answeredSet.size;
+        const pct = totalQuestions > 0 ? Math.round((answeredSet.size * 100) / totalQuestions) : 0;
+        document.getElementById('progressBar').style.width = pct + '%';
+    }
 
-        if (timeRemaining <= 0) {
-            clearInterval(countdown);
-            alert("Time's up! Your examination will be submitted automatically.");
-            examForm.submit();
+    function toggleFlag(idx) {
+        const btn = document.getElementById('navbtn-' + idx);
+        const fbtn = document.getElementById('flagbtn-' + idx);
+        if (flaggedSet.has(idx)) {
+            flaggedSet.delete(idx);
+            btn.classList.remove('flagged');
+            if (answeredSet.has(idx)) btn.classList.add('answered');
+            fbtn.classList.remove('btn-warning');
+        } else {
+            flaggedSet.add(idx);
+            btn.classList.remove('answered');
+            btn.classList.add('flagged');
         }
-        timeRemaining--;
-    }, 1000);
-    /*]]>*/
+    }
+
+    function adjustFont(delta) {
+        fontDelta = Math.max(-2, Math.min(6, fontDelta + delta));
+        document.querySelectorAll('.q-text').forEach(el => el.style.fontSize = (18 + fontDelta) + 'px');
+        document.querySelectorAll('.q-opt-text').forEach(el => el.style.fontSize = (15 + fontDelta) + 'px');
+    }
+
+    function updateTimer() {
+        const m = Math.floor(remaining / 60);
+        const s = remaining % 60;
+        document.getElementById('timerDisplay').textContent =
+            String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+        document.getElementById('timeTakenInput').value = totalSecondsLimit - remaining;
+
+        const box = document.getElementById('timerBox');
+        if (remaining <= 60) {
+            box.style.background = 'rgba(239,68,68,0.45)';
+            box.style.borderColor = '#f87171';
+        } else if (remaining <= 300) {
+            box.style.background = 'rgba(245,158,11,0.35)';
+            box.style.borderColor = '#fbbf24';
+        }
+
+        if (remaining <= 0) {
+            isSubmitting = true;
+            document.getElementById('examForm').submit();
+        }
+        remaining--;
+    }
+
+    setInterval(updateTimer, 1000);
+    updateTimer();
+
+    function confirmSubmit() {
+        const unanswered = totalQuestions - answeredSet.size;
+        const msg = unanswered > 0
+            ? `You still have ${unanswered} unanswered question(s). Submit your assessment now?`
+            : 'All questions answered! Submit your assessment for grading?';
+        if (confirm(msg)) {
+            isSubmitting = true;
+            document.getElementById('examForm').submit();
+        }
+    }
+
+    // Proctoring: detect tab switches
+    if (proctoringEnabled) {
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden && !isSubmitting) {
+                tabSwitches++;
+                document.getElementById('tabSwitchInput').value = tabSwitches;
+                document.getElementById('tabSwitchDisplay').textContent = tabSwitches;
+                document.getElementById('alertCount').textContent = tabSwitches;
+                document.getElementById('proctorAlert').style.display = 'block';
+                const badge = document.getElementById('proctorBadge');
+                if (badge && tabSwitches >= 3) {
+                    badge.style.background = 'rgba(239,68,68,0.25)';
+                    badge.style.color = '#fca5a5';
+                    badge.style.borderColor = '#f87171';
+                }
+            }
+        });
+    }
+
+    // Keyboard shortcuts
+    document.addEventListener('keydown', (e) => {
+        if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
+        const key = e.key.toUpperCase();
+        if (key === 'N') goToQuestion(currentIndex + 1);
+        else if (key === 'P') goToQuestion(currentIndex - 1);
+        else if (key === 'F') toggleFlag(currentIndex);
+        else if (['A','B','C','D'].includes(key)) {
+            const slide = document.getElementById('qcard-' + currentIndex);
+            const radio = slide.querySelector(`input[value="${key}"]`);
+            if (radio) { radio.checked = true; markAnswered(currentIndex); }
+        }
+    });
 </script>
 </body>
 </html>

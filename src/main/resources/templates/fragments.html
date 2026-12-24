@@ -3,212 +3,197 @@
 <head th:fragment="head(title)">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title th:text="${title}">Online Examination Module</title>
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <style>
-        :root {
-            --primary: #4f46e5;
-            --primary-dark: #3730a3;
-            --secondary: #06b6d4;
-            --accent: #8b5cf6;
-            --success: #10b981;
-            --danger: #ef4444;
-            --warning: #f59e0b;
-            --dark: #0f172a;
-            --slate: #475569;
-            --light-bg: #f1f5f9;
-            --white: #ffffff;
-            --border: #e2e8f0;
-        }
-        body {
-            font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
-            margin: 0;
-            background: radial-gradient(circle at top left, #e0e7ff 0%, #f1f5f9 45%, #cffafe 100%);
-            min-height: 100vh;
-            color: var(--dark);
-        }
-        .navbar {
-            background: rgba(15, 23, 42, 0.92);
-            backdrop-filter: blur(12px);
-            padding: 0 6%;
-            height: 74px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            position: sticky;
-            top: 0;
-            z-index: 100;
-            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
-        }
-        .nav-brand {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            color: var(--white);
-            text-decoration: none;
-            font-weight: 800;
-            font-size: 1.25rem;
-            letter-spacing: -0.5px;
-        }
-        .brand-badge {
-            background: linear-gradient(135deg, var(--secondary), var(--primary));
-            width: 36px;
-            height: 36px;
-            border-radius: 10px;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-weight: 800;
-            color: var(--white);
-            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
-        }
-        .nav-links {
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-        .nav-links a {
-            color: #cbd5e1;
-            text-decoration: none;
-            font-weight: 600;
-            font-size: 0.95rem;
-            padding: 10px 18px;
-            border-radius: 8px;
-            transition: all 0.25s ease;
-        }
-        .nav-links a:hover {
-            color: var(--white);
-            background: rgba(255, 255, 255, 0.1);
-        }
-        .nav-cta {
-            background: linear-gradient(135deg, var(--primary), var(--accent)) !important;
-            color: var(--white) !important;
-        }
-        .nav-logout {
-            background: linear-gradient(135deg, #ef4444, #dc2626) !important;
-            color: var(--white) !important;
-        }
-        .auth-wrapper {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            padding: 40px 20px;
-        }
-        .split-card {
-            display: flex;
-            width: 100%;
-            max-width: 980px;
-            background: var(--white);
-            border-radius: 24px;
-            overflow: hidden;
-            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.18);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-        }
-        .split-Side {
-            flex: 1.05;
-            background: linear-gradient(135deg, #1e1b4b 0%, #4f46e5 55%, #06b6d4 100%);
-            color: var(--white);
-            padding: 52px 44px;
-            display: flex;
-            flex-direction: column;
-            justify-content: space-between;
-        }
-        .pill-tag {
-            display: inline-block;
-            background: rgba(255, 255, 255, 0.18);
-            backdrop-filter: blur(6px);
-            padding: 6px 14px;
-            border-radius: 999px;
-            font-size: 0.78rem;
-            font-weight: 700;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 20px;
-        }
-        .split-form {
-            flex: 1;
-            padding: 52px 48px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        .form-group {
-            margin-bottom: 20px;
-        }
-        .form-group label {
-            display: block;
-            font-size: 0.85rem;
-            font-weight: 700;
-            color: #334155;
-            margin-bottom: 8px;
-            text-transform: uppercase;
-        }
-        .form-group input, .form-group textarea, .form-group select {
-            width: 100%;
-            padding: 13px 16px;
-            border: 1.5px solid var(--border);
-            border-radius: 12px;
-            font-size: 0.98rem;
-            background: #f8fafc;
-            color: var(--dark);
-            box-sizing: border-box;
-        }
-        .btn-primary {
-            width: 100%;
-            padding: 14px 24px;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
-            color: var(--white);
-            border: none;
-            border-radius: 12px;
-            font-size: 1rem;
-            font-weight: 700;
-            cursor: pointer;
-            box-shadow: 0 10px 20px -5px rgba(79, 70, 229, 0.4);
-            text-decoration: none;
-            display: inline-block;
-            text-align: center;
-            box-sizing: border-box;
-        }
-        .alert-error {
-            background: #fef2f2;
-            border-left: 4px solid var(--danger);
-            color: #b91c1c;
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-        .alert-success {
-            background: #ecfdf5;
-            border-left: 4px solid var(--success);
-            color: #047857;
-            padding: 12px 16px;
-            border-radius: 10px;
-            font-size: 0.9rem;
-            font-weight: 600;
-            margin-bottom: 20px;
-        }
-        .link-accent {
-            color: var(--primary);
-            font-weight: 700;
-            text-decoration: none;
-        }
-    </style>
+    <title th:text="${title}">NexaAssess Enterprise Portal</title>
+    <link rel="stylesheet" th:href="@{/css/nexa.css}">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script th:src="@{/js/nexa.js}"></script>
 </head>
 <body>
-<!-- Public Navbar -->
-<nav th:fragment="navbar" class="navbar">
-    <a href="/home" class="nav-brand">
-        <span class="brand-badge">OEM</span>
-        <span>Online Exam Module</span>
+
+<!-- Public Header Navbar -->
+<nav th:fragment="navbar" class="public-nav">
+    <a href="/home" class="brand">
+        <span class="brand-mark">NX</span>
+        <span>
+            NexaAssess
+            <span class="brand-sub">Enterprise Assessment v3</span>
+        </span>
     </a>
-    <div class="nav-links">
-        <a href="/home">Home</a>
-        <a href="/contact">Support</a>
-        <a href="/login/student">Student Login</a>
-        <a href="/login/admin" class="nav-cta">Admin Login</a>
+    <div class="public-nav-links">
+        <a href="/home" class="hide-sm">Platform</a>
+        <a href="/verify" class="hide-sm">Verify Credential</a>
+        <a href="/contact" class="hide-sm">Support Desk</a>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme" style="background:rgba(255,255,255,0.08);border-color:rgba(255,255,255,0.12);color:#e2e8f0;">
+            <i data-theme-icon data-lucide="moon" style="width:17px;height:17px;"></i>
+        </button>
+        <a href="/login/student">Candidate Sign In</a>
+        <a href="/login/admin" class="btn btn-primary btn-sm" style="color:#fff;">Admin Console</a>
     </div>
 </nav>
+
+<!-- Student Sidebar -->
+<aside th:fragment="studentSidebar(activePage)" id="appSidebar" class="sidebar">
+    <div class="sidebar-brand">
+        <a href="/dashboard" class="brand">
+            <span class="brand-mark">NX</span>
+            <span>
+                NexaAssess
+                <span class="brand-sub">Candidate Suite</span>
+            </span>
+        </a>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Workspace</div>
+        <a href="/dashboard" th:classappend="${activePage == 'dashboard'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="layout-dashboard"></i><span>Overview</span>
+        </a>
+        <a href="/exams" th:classappend="${activePage == 'exams'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="book-open-check"></i><span>Exam Catalog</span>
+        </a>
+        <a href="/entry-tests" th:classappend="${activePage == 'entry-tests'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="graduation-cap"></i><span>Entry Tests Hub</span>
+        </a>
+        <a href="/bookmarks" th:classappend="${activePage == 'bookmarks'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="bookmark"></i><span>Saved Bookmarks</span>
+        </a>
+        <div class="sidebar-section-label">Mastery &amp; Credentials</div>
+        <a href="/study-hub" th:classappend="${activePage == 'study-hub'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="layers"></i><span>Flashcards Study Hub</span>
+        </a>
+        <a href="/certificates" th:classappend="${activePage == 'certificates'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="award"></i><span>My Certificates</span>
+        </a>
+        <a href="/history" th:classappend="${activePage == 'history'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="file-badge"></i><span>Transcripts &amp; History</span>
+        </a>
+        <a href="/leaderboard" th:classappend="${activePage == 'leaderboard'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="trophy"></i><span>Leaderboard</span>
+        </a>
+        <div class="sidebar-section-label">Account</div>
+        <a href="/notifications" th:classappend="${activePage == 'notifications'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="bell"></i><span>Notifications</span>
+        </a>
+        <a href="/profile" th:classappend="${activePage == 'profile'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="user-cog"></i><span>Profile &amp; Settings</span>
+        </a>
+        <a href="/verify" class="sidebar-link">
+            <i data-lucide="badge-check"></i><span>Verify Credential</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout" class="sidebar-link" style="color:#f87171;">
+            <i data-lucide="log-out"></i><span>Sign Out</span>
+        </a>
+    </div>
+</aside>
+
+<!-- Admin Sidebar -->
+<aside th:fragment="adminSidebar(activePage)" id="appSidebar" class="sidebar">
+    <div class="sidebar-brand">
+        <a href="/admin/dashboard" class="brand">
+            <span class="brand-mark" style="background:linear-gradient(135deg,#7c3aed,#4f46e5);">NX</span>
+            <span>
+                NexaAssess
+                <span class="brand-sub">Admin Command</span>
+            </span>
+        </a>
+    </div>
+    <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Analytics</div>
+        <a href="/admin/dashboard" th:classappend="${activePage == 'dashboard'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="bar-chart-3"></i><span>Executive Overview</span>
+        </a>
+        <a href="/admin/students" th:classappend="${activePage == 'students'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="users"></i><span>Candidate Directory</span>
+        </a>
+        <div class="sidebar-section-label">Assessments</div>
+        <a href="/admin/manage-exams" th:classappend="${activePage == 'manage-exams'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="layers"></i><span>Manage Exams</span>
+        </a>
+        <a href="/admin/create-exam" th:classappend="${activePage == 'create-exam'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="plus-circle"></i><span>Create Assessment</span>
+        </a>
+        <a href="/admin/results" th:classappend="${activePage == 'results'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="clipboard-check"></i><span>Results &amp; Remarks</span>
+        </a>
+        <a href="/admin/feedback" th:classappend="${activePage == 'feedback'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="star"></i><span>Feedback &amp; Ratings</span>
+        </a>
+        <div class="sidebar-section-label">Admissions</div>
+        <a href="/admin/applications" th:classappend="${activePage == 'applications'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="file-check-2"></i><span>Applications</span>
+        </a>
+        <a href="/admin/interviews" th:classappend="${activePage == 'interviews'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="video"></i><span>Interview Tracks</span>
+        </a>
+        <div class="sidebar-section-label">Operations</div>
+        <a href="/admin/announcements" th:classappend="${activePage == 'announcements'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="megaphone"></i><span>Announcements</span>
+        </a>
+        <a href="/admin/tickets" th:classappend="${activePage == 'tickets'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="inbox"></i><span>Support Tickets</span>
+        </a>
+        <a href="/admin/audit-logs" th:classappend="${activePage == 'audit-logs'} ? 'active' : ''" class="sidebar-link">
+            <i data-lucide="shield-check"></i><span>Audit Trail</span>
+        </a>
+    </nav>
+    <div class="sidebar-footer">
+        <a href="/logout" class="sidebar-link" style="color:#f87171;">
+            <i data-lucide="log-out"></i><span>Sign Out</span>
+        </a>
+    </div>
+</aside>
+
+<!-- Shared Topbar with Ctrl+K Command Palette -->
+<header th:fragment="topbar(pageTitle, displayName, roleLabel)" class="topbar">
+    <div class="topbar-left">
+        <button type="button" class="mobile-menu-btn" onclick="toggleSidebar()">
+            <i data-lucide="menu" style="width:18px;height:18px;"></i>
+        </button>
+        <h1 class="topbar-title" th:text="${pageTitle}">Dashboard</h1>
+    </div>
+    <div class="topbar-right">
+        <button type="button" class="cmd-trigger" onclick="openCommandPalette()" title="Quick Jump">
+            <i data-lucide="search" style="width:14px;height:14px;"></i>
+            <span>Quick Jump</span>
+            <span class="kbd">Ctrl K</span>
+        </button>
+        <a th:if="${roleLabel == 'Candidate'}" href="/notifications" class="icon-btn" title="Notifications">
+            <i data-lucide="bell" style="width:17px;height:17px;"></i>
+            <span th:if="${unreadCount != null && unreadCount > 0}" class="notif-dot" th:text="${unreadCount}">1</span>
+        </a>
+        <button type="button" class="theme-toggle" onclick="toggleTheme()" title="Toggle Light / Dark Mode">
+            <i data-theme-icon data-lucide="moon" style="width:17px;height:17px;"></i>
+        </button>
+        <div class="avatar-pill">
+            <span class="avatar-circle" th:text="${displayName != null && !displayName.isEmpty() ? displayName.substring(0,1).toUpperCase() : 'U'}">U</span>
+            <span th:text="${displayName != null ? displayName : 'User'}">User</span>
+            <span class="badge badge-primary" style="font-size:0.65rem;padding:2px 7px;" th:text="${roleLabel}">Role</span>
+        </div>
+    </div>
+
+    <!-- Floating Ctrl+K Command Palette -->
+    <div id="cmdBackdrop" class="cmd-backdrop" onclick="if(event.target===this)closeCommandPalette()">
+        <div class="cmd-modal">
+            <input type="text" id="cmdSearch" class="cmd-input" oninput="filterCommands(this.value)" placeholder="Jump to page or action...">
+            <div id="cmdList" class="cmd-list">
+                <a href="/dashboard" class="cmd-item"><span>Candidate Dashboard</span><span class="kbd">Go</span></a>
+                <a href="/exams" class="cmd-item"><span>Exam Catalog</span><span class="kbd">Go</span></a>
+                <a href="/study-hub" class="cmd-item"><span>Flashcards Study Hub</span><span class="kbd">Go</span></a>
+                <a href="/certificates" class="cmd-item"><span>My Certificates Wallet</span><span class="kbd">Go</span></a>
+                <a href="/bookmarks" class="cmd-item"><span>Saved Bookmarks</span><span class="kbd">Go</span></a>
+                <a href="/entry-tests" class="cmd-item"><span>Entry Tests &amp; Admit Cards</span><span class="kbd">Go</span></a>
+                <a href="/leaderboard" class="cmd-item"><span>Global Leaderboard</span><span class="kbd">Go</span></a>
+                <a href="/verify" class="cmd-item"><span>Public Credential Verification</span><span class="kbd">Go</span></a>
+                <a href="/admin/dashboard" class="cmd-item"><span>Admin Command Center</span><span class="kbd">Admin</span></a>
+                <a href="/admin/students" class="cmd-item"><span>Admin Candidate Directory</span><span class="kbd">Admin</span></a>
+                <a href="/admin/feedback" class="cmd-item"><span>Admin Feedback &amp; Ratings</span><span class="kbd">Admin</span></a>
+                <div class="cmd-item" onclick="toggleTheme();closeCommandPalette();"><span>Toggle Dark / Light Theme</span><span class="kbd">Theme</span></div>
+            </div>
+        </div>
+    </div>
+</header>
+
 </body>
 </html>

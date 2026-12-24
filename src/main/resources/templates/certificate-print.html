@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Certificate of Achievement | NexaAssess Enterprise')}"></head>
+<body style="background:#e9edf5;padding:32px 16px;">
+
+<div class="no-print" style="max-width:920px;margin:0 auto 18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+    <a href="/certificates" class="btn btn-outline"><i data-lucide="arrow-left"></i> Back to Wallet</a>
+    <div style="display:flex;gap:10px;">
+        <a th:href="@{'/verify?code=' + ${attempt.verificationCode}}" class="btn btn-outline"><i data-lucide="shield-check"></i> Verify Online</a>
+        <button onclick="window.print()" class="btn btn-primary"><i data-lucide="printer"></i> Print / Save as PDF</button>
+    </div>
+</div>
+
+<!-- Executive MNC Certificate Frame -->
+<div style="max-width:920px;margin:0 auto;background:#fff;padding:18px;border-radius:12px;box-shadow:0 30px 70px -20px rgba(15,23,42,0.3);color:#0f172a;">
+    <div style="border:3px double #c9a227;padding:48px 54px;border-radius:8px;text-align:center;position:relative;background:radial-gradient(circle at top, #f8fafc 0%, #ffffff 65%);">
+        <!-- Corner Ornaments -->
+        <div style="position:absolute;top:14px;left:14px;width:28px;height:28px;border-top:3px solid #312e81;border-left:3px solid #312e81;"></div>
+        <div style="position:absolute;top:14px;right:14px;width:28px;height:28px;border-top:3px solid #312e81;border-right:3px solid #312e81;"></div>
+        <div style="position:absolute;bottom:14px;left:14px;width:28px;height:28px;border-bottom:3px solid #312e81;border-left:3px solid #312e81;"></div>
+        <div style="position:absolute;bottom:14px;right:14px;width:28px;height:28px;border-bottom:3px solid #312e81;border-right:3px solid #312e81;"></div>
+
+        <!-- Brand Crest -->
+        <div style="display:inline-flex;align-items:center;gap:10px;margin-bottom:20px;">
+            <span style="width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,#0f172a,#312e81);color:#fde68a;display:inline-flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;">NX</span>
+            <div style="text-align:left;">
+                <div style="font-weight:800;font-size:1.1rem;letter-spacing:0.06em;text-transform:uppercase;color:#0f172a;">NexaAssess Enterprise</div>
+                <div style="font-size:0.68rem;letter-spacing:0.16em;text-transform:uppercase;color:#64748b;font-weight:700;">Global Assessment Authority</div>
+            </div>
+        </div>
+
+        <div style="font-size:0.8rem;letter-spacing:0.24em;text-transform:uppercase;color:#c9a227;font-weight:800;margin-bottom:8px;">Certificate of Achievement</div>
+        <h1 class="serif" style="font-size:2.6rem;font-weight:700;margin:0 0 18px;color:#0f172a;">This certifies that</h1>
+
+        <div class="serif" style="font-size:2.35rem;font-weight:700;color:#312e81;border-bottom:2px solid #cbd5e1;display:inline-block;padding:0 36px 8px;margin-bottom:20px;"
+             th:text="${user.fullName}">Abdul Munib</div>
+
+        <p style="font-size:1.05rem;color:#475569;max-width:650px;margin:0 auto 12px;line-height:1.6;">
+            has successfully completed and passed the proctored assessment
+        </p>
+
+        <h2 style="font-size:1.55rem;font-weight:800;color:#0f172a;margin:0 0 20px;" th:text="${attempt.exam != null ? attempt.exam.title : 'Assessment'}">Enterprise Java &amp; Spring Boot Final</h2>
+
+        <div style="display:inline-flex;gap:18px;padding:10px 26px;border-radius:999px;background:#f1f5f9;border:1px solid #cbd5e1;font-size:0.88rem;font-weight:700;color:#0f172a;margin-bottom:38px;">
+            <span>Score: <strong style="color:#059669;" th:text="${attempt.percentage} + '%'">92%</strong></span>
+            <span>|</span>
+            <span>Grade: <strong style="color:#312e81;" th:text="${attempt.grade}">A+</strong></span>
+            <span>|</span>
+            <span>Issued: <strong th:text="${attempt.attemptTime != null ? #temporals.format(attempt.attemptTime, 'MMM dd, yyyy') : ''}">Dec 24, 2026</strong></span>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;padding-top:20px;border-top:1px solid #e2e8f0;">
+            <div style="text-align:left;font-size:0.78rem;color:#64748b;">
+                <div style="font-weight:700;color:#0f172a;margin-bottom:2px;">Credential ID</div>
+                <div class="mono" style="font-size:0.9rem;color:#312e81;font-weight:700;" th:text="${attempt.verificationCode}">NXA-000001</div>
+                <div style="margin-top:2px;">Verify at /verify?code=<span th:text="${attempt.verificationCode}">NXA-000001</span></div>
+            </div>
+
+            <!-- Gold Seal -->
+            <div style="width:82px;height:82px;border-radius:999px;background:radial-gradient(circle,#fde68a 0%,#c9a227 75%,#92400e 100%);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-weight:800;box-shadow:0 6px 18px rgba(201,162,39,0.45);border:3px solid #fff;">
+                <span style="font-size:0.65rem;letter-spacing:0.1em;">VERIFIED</span>
+                <span style="font-size:1.1rem;">★</span>
+                <span style="font-size:0.6rem;">OFFICIAL</span>
+            </div>
+
+            <div style="text-align:right;">
+                <div style="width:180px;border-bottom:1.5px solid #0f172a;height:28px;margin-bottom:6px;"></div>
+                <div style="font-size:0.84rem;font-weight:800;color:#0f172a;">Director of Assessments</div>
+                <div style="font-size:0.74rem;color:#64748b;">NexaAssess Enterprise</div>
+            </div>
+        </div>
+    </div>
+</div>
+</body>
+</html>

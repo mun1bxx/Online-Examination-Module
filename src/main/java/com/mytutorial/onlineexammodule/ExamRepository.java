@@ -8,4 +8,7 @@ import java.util.List;
 public interface ExamRepository extends JpaRepository<Exam, Long> {
     List<Exam> findByActive(boolean active);
     List<Exam> findByExamTypeAndActive(String examType, boolean active);
+    List<Exam> findAllByOrderByIdDesc();
+    long countByActive(boolean active);
+    long countByExamType(String examType);
 }

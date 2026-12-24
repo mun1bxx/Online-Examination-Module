@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('My Certificates | NexaAssess Enterprise')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('certificates')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Digital Certificates Wallet', ${user.fullName}, 'Candidate')}"></header>
+
+        <main class="page-content">
+            <div class="hero-banner" style="background:linear-gradient(125deg,#0f172a 0%,#312e81 50%,#b45309 100%);">
+                <div style="position:relative;z-index:1;">
+                    <span class="badge" style="background:rgba(253,230,138,0.2);color:#fde68a;margin-bottom:8px;">Verified Achievements</span>
+                    <h2 style="margin:0 0 6px;font-size:1.75rem;font-weight:800;">Your Credential Portfolio</h2>
+                    <p style="margin:0;color:#e2e8f0;font-size:0.92rem;">Every passed assessment earns a publicly verifiable certificate with a unique trust ID.</p>
+                </div>
+                <a href="/verify" class="btn btn-outline" style="position:relative;z-index:1;background:rgba(255,255,255,0.1);border-color:rgba(255,255,255,0.25);color:#fff;">
+                    <i data-lucide="badge-check"></i> Public Verify Portal
+                </a>
+            </div>
+
+            <div th:if="${certificates == null || certificates.isEmpty()}" class="card" style="text-align:center;padding:52px;">
+                <div class="kpi-icon" style="background:var(--amber-soft);color:#d97706;margin:0 auto 14px;width:56px;height:56px;"><i data-lucide="award" style="width:26px;height:26px;"></i></div>
+                <h3 style="margin:0 0 6px;">No Certificates Earned Yet</h3>
+                <p style="color:var(--text-muted);margin:0 0 18px;">Pass any university exam, entry test, or certification to unlock your first verified credential.</p>
+                <a href="/exams" class="btn btn-primary">Explore Assessments</a>
+            </div>
+
+            <div class="grid-2" th:unless="${certificates == null || certificates.isEmpty()}">
+                <div class="card" th:each="cert : ${certificates}" style="border-top:4px solid var(--gold);display:flex;flex-direction:column;justify-content:space-between;gap:16px;">
+                    <div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                            <span class="badge badge-warning"><i data-lucide="award" style="width:12px;height:12px;"></i> Certified</span>
+                            <span class="mono" style="font-size:0.78rem;color:var(--text-muted);font-weight:700;" th:text="${cert.verificationCode}">NXA-000001</span>
+                        </div>
+                        <h3 style="margin:0 0 6px;font-size:1.15rem;" th:text="${cert.exam != null ? cert.exam.title : 'Assessment'}">Exam Title</h3>
+                        <p style="margin:0;color:var(--text-muted);font-size:0.84rem;">
+                            Awarded on <span th:text="${cert.attemptTime != null ? #temporals.format(cert.attemptTime, 'MMMM dd, yyyy') : ''}">Date</span>
+                            • Score: <strong style="color:var(--emerald);" th:text="${cert.percentage} + '% (Grade ' + ${cert.grade} + ')'">90%</strong>
+                        </p>
+                    </div>
+                    <div style="display:flex;gap:8px;padding-top:14px;border-top:1px solid var(--border-subtle);flex-wrap:wrap;">
+                        <a th:href="@{'/exam/certificate/' + ${cert.id}}" class="btn btn-primary btn-sm" style="flex:1;"><i data-lucide="printer"></i> Open Certificate</a>
+                        <a th:href="@{'/verify?code=' + ${cert.verificationCode}}" class="btn btn-outline btn-sm"><i data-lucide="external-link"></i> Verify Link</a>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

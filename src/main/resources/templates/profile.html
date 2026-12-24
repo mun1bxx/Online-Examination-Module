@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Profile &amp; Settings | NexaAssess Enterprise')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('profile')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Profile &amp; Account Settings', ${user.fullName}, 'Candidate')}"></header>
+
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Updated</span></div>
+
+            <div class="grid-main-side">
+                <div class="card">
+                    <div class="card-header">
+                        <div>
+                            <h3 class="card-title">Personal &amp; Academic Details</h3>
+                            <p class="card-sub">Keep your official information accurate for transcripts and admit cards.</p>
+                        </div>
+                    </div>
+                    <form action="/profile" method="post">
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Full Name</label>
+                                <input type="text" name="fullName" class="form-control" th:value="${user.fullName}" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Email Address</label>
+                                <input type="email" name="email" class="form-control" th:value="${user.email}" required>
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Department / Program</label>
+                                <input type="text" name="department" class="form-control" th:value="${user.department}" placeholder="e.g. Software Engineering">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Registration / Roll No.</label>
+                                <input type="text" name="registrationNumber" class="form-control" th:value="${user.registrationNumber}" placeholder="e.g. FUI-SE-2026-041">
+                            </div>
+                        </div>
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label class="form-label">Phone Number</label>
+                                <input type="text" name="phone" class="form-control" th:value="${user.phone}" placeholder="+92 300 0000000">
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label">Target University</label>
+                                <input type="text" name="targetUniversity" class="form-control" th:value="${user.targetUniversity}" placeholder="Foundation University Islamabad">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Short Bio</label>
+                            <textarea name="bio" rows="3" class="form-control" th:text="${user.bio}"></textarea>
+                        </div>
+                        <div class="form-group" style="padding-top:14px;border-top:1px solid var(--border-subtle);">
+                            <label class="form-label">New Password (leave blank to keep current)</label>
+                            <input type="password" name="newPassword" class="form-control" placeholder="Enter new password">
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-lg"><i data-lucide="save"></i> Save Profile Changes</button>
+                    </form>
+                </div>
+
+                <div class="card" style="height:fit-content;text-align:center;">
+                    <div style="width:76px;height:76px;border-radius:999px;background:linear-gradient(135deg,var(--primary),var(--cyan));color:#fff;font-size:2rem;font-weight:800;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;"
+                         th:text="${user.fullName != null && !user.fullName.isEmpty() ? user.fullName.substring(0,1).toUpperCase() : 'C'}">C</div>
+                    <h3 style="margin:0 0 4px;font-size:1.2rem;" th:text="${user.fullName}">Abdul Munib</h3>
+                    <div style="color:var(--text-muted);font-size:0.86rem;margin-bottom:14px;" th:text="'@' + ${user.username}">@munib_se</div>
+                    <span class="badge badge-primary" th:text="${user.role}">CANDIDATE</span>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;padding-top:18px;border-top:1px solid var(--border-subtle);">
+                        <div>
+                            <div style="font-size:1.5rem;font-weight:800;" th:text="${attemptsCount}">0</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">Exams Taken</div>
+                        </div>
+                        <div>
+                            <div style="font-size:1.5rem;font-weight:800;" th:text="${applicationsCount}">0</div>
+                            <div style="font-size:0.75rem;color:var(--text-muted);font-weight:600;">Applications</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

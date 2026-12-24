@@ -20,8 +20,9 @@ public class ExamApplication {
 
     private LocalDateTime applicationDate = LocalDateTime.now();
     private String status = "APPLIED"; // APPLIED, APPROVED, REJECTED
+    private String admitCardCode;
+    private String adminNote;
 
-    // Getters and Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public User getUser() { return user; }
@@ -32,4 +33,12 @@ public class ExamApplication {
     public void setApplicationDate(LocalDateTime applicationDate) { this.applicationDate = applicationDate; }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
+    public String getAdmitCardCode() {
+        return admitCardCode != null && !admitCardCode.isBlank()
+                ? admitCardCode
+                : "ADM-" + (id != null ? String.format("%05d", id) : "00000");
+    }
+    public void setAdmitCardCode(String admitCardCode) { this.admitCardCode = admitCardCode; }
+    public String getAdminNote() { return adminNote; }
+    public void setAdminNote(String adminNote) { this.adminNote = adminNote; }
 }

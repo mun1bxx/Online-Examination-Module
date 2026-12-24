@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Announcements | NexaAssess Admin')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: adminSidebar('announcements')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Portal Announcements', ${admin.username}, 'Admin')}"></header>
+
+        <main class="page-content">
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
+
+            <div class="grid-main-side">
+                <div class="card">
+                    <h3 class="card-title" style="margin-bottom:16px;">Published Notices</h3>
+                    <div th:if="${announcements == null || announcements.isEmpty()}" style="color:var(--text-muted);text-align:center;padding:24px;">No announcements published yet.</div>
+                    <div style="display:flex;flex-direction:column;gap:12px;">
+                        <div th:each="n : ${announcements}" style="padding:16px;border-radius:12px;background:var(--bg-surface-2);border:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;align-items:flex-start;">
+                            <div>
+                                <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">
+                                    <span class="badge" th:classappend="${n.priority == 'URGENT'} ? 'badge-danger' : (${n.priority == 'IMPORTANT'} ? 'badge-warning' : 'badge-primary')" th:text="${n.priority}">INFO</span>
+                                    <span style="font-size:0.74rem;color:var(--text-muted);" th:text="${#temporals.format(n.createdAt, 'MMM dd, yyyy HH:mm')} + ' • by ' + ${n.postedBy}">Date</span>
+                                </div>
+                                <h4 style="margin:0 0 4px;font-size:0.98rem;" th:text="${n.title}">Title</h4>
+                                <p style="margin:0;font-size:0.86rem;color:var(--text-muted);line-height:1.5;" th:text="${n.message}">Message</p>
+                            </div>
+                            <a th:href="@{'/admin/announcements/' + ${n.id} + '/delete'}" class="btn btn-danger btn-sm"><i data-lucide="trash-2"></i></a>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card" style="height:fit-content;">
+                    <h3 class="card-title" style="margin-bottom:14px;">Publish New Notice</h3>
+                    <form action="/admin/announcements" method="post">
+                        <div class="form-group">
+                            <label class="form-label">Headline</label>
+                            <input type="text" name="title" class="form-control" placeholder="e.g. Midterm Schedule Posted" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-control">
+                                <option value="INFO">Info</option>
+                                <option value="IMPORTANT">Important</option>
+                                <option value="URGENT">Urgent Alert</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Message</label>
+                            <textarea name="message" rows="4" class="form-control" placeholder="Write notice details..." required></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%;"><i data-lucide="send"></i> Publish Notice</button>
+                    </form>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

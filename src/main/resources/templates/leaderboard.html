@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Global Leaderboard | NexaAssess Enterprise')}"></head>
+<body>
+<div class="app-shell">
+    <aside th:replace="~{fragments :: studentSidebar('leaderboard')}"></aside>
+    <div class="main-area">
+        <header th:replace="~{fragments :: topbar('Global Leaderboard &amp; Rankings', ${user.fullName}, 'Candidate')}"></header>
+
+        <main class="page-content">
+            <div class="hero-banner" style="background:linear-gradient(125deg,#0f172a 0%,#4f46e5 55%,#7c3aed 100%);">
+                <div>
+                    <span class="badge" style="background:rgba(255,255,255,0.18);color:#fde68a;margin-bottom:8px;">Hall of Excellence</span>
+                    <h2 style="margin:0 0 6px;font-size:1.75rem;font-weight:800;">Top Performing Candidates</h2>
+                    <p style="margin:0;color:#e0e7ff;font-size:0.92rem;">Live rankings ordered by cumulative average score across verified assessments.</p>
+                </div>
+            </div>
+
+            <div class="grid-main-side">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Overall Candidate Standings</h3>
+                    </div>
+                    <div th:if="${rankings == null || rankings.isEmpty()}" style="text-align:center;padding:34px;color:var(--text-muted);">
+                        Complete an assessment to claim your rank on the leaderboard!
+                    </div>
+                    <div class="table-wrap" th:unless="${rankings == null || rankings.isEmpty()}">
+                        <table class="data-table">
+                            <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>Candidate</th>
+                                <th>Exams</th>
+                                <th>Passed</th>
+                                <th>Best</th>
+                                <th>Average</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="row,iter : ${rankings}" th:style="${row.isMe} ? 'background:var(--primary-soft);' : ''">
+                                <td>
+                                    <span class="badge" th:classappend="${iter.index == 0} ? 'badge-warning' : (${iter.index == 1} ? 'badge-neutral' : (${iter.index == 2} ? 'badge-cyan' : 'badge-neutral'))"
+                                          th:text="'#' + ${iter.index + 1}">#1</span>
+                                </td>
+                                <td>
+                                    <div style="font-weight:800;">
+                                        <span th:text="${row.user.fullName}">Name</span>
+                                        <span th:if="${row.isMe}" class="badge badge-primary" style="margin-left:6px;">You</span>
+                                    </div>
+                                    <div style="font-size:0.75rem;color:var(--text-muted);" th:text="${row.user.department != null ? row.user.department : row.user.username}">Dept</div>
+                                </td>
+                                <td th:text="${row.attempts}">1</td>
+                                <td th:text="${row.passed}">1</td>
+                                <td style="font-weight:700;" th:text="${row.bestScore} + '%'">95%</td>
+                                <td><span class="badge badge-success" style="font-size:0.8rem;" th:text="${row.avgScore} + '%'">90%</span></td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">Highest Single Scores</h3>
+                    </div>
+                    <div th:if="${topAttempts == null || topAttempts.isEmpty()}" style="color:var(--text-muted);font-size:0.86rem;">No attempts recorded yet.</div>
+                    <div style="display:flex;flex-direction:column;gap:10px;">
+                        <div th:each="a,iter : ${topAttempts}" style="display:flex;justify-content:space-between;align-items:center;padding:11px 12px;background:var(--bg-surface-2);border:1px solid var(--border);border-radius:11px;">
+                            <div style="min-width:0;">
+                                <div style="font-weight:700;font-size:0.85rem;" th:text="${a.user != null ? a.user.fullName : 'Candidate'}">User</div>
+                                <div style="font-size:0.74rem;color:var(--text-muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;" th:text="${a.exam != null ? a.exam.title : 'Exam'}">Exam</div>
+                            </div>
+                            <span class="badge badge-primary" th:text="${a.percentage} + '%'">100%</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+</div>
+</body>
+</html>

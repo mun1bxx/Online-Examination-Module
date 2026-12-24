@@ -1,47 +1,49 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
-<head th:replace="~{fragments :: head('Student Sign In | NexaCorp Portal')}"></head>
+<head th:replace="~{fragments :: head('Candidate Sign In | NexaAssess Enterprise')}"></head>
 <body>
-<div th:replace="~{fragments :: navbar}"></div>
-
-<div class="auth-wrapper">
-    <div class="split-card">
-        <div class="split-Side" style="background: linear-gradient(135deg, #0f172a 0%, #0891b2 55%, #3b82f6 100%);">
+<nav th:replace="~{fragments :: navbar}"></nav>
+<div class="auth-page">
+    <div class="auth-card">
+        <div class="auth-visual">
             <div>
-                <span class="pill-tag">Student Portal</span>
-                <h2>Candidate Examination &amp; Entry Tests</h2>
-                <p>Sign in to launch your assigned quizzes, view real-time countdown timers, and track your historical transcripts.</p>
+                <span class="badge" style="background:rgba(255,255,255,0.16);color:#fff;margin-bottom:18px;">Candidate Suite</span>
+                <h1 style="font-size:2rem;font-weight:800;margin:0 0 12px;line-height:1.15;">Welcome back to NexaAssess</h1>
+                <p style="color:#cbd5e1;font-size:0.95rem;line-height:1.6;margin:0;">
+                    Access your proctored university exams, external admission tests, performance analytics, leaderboard rankings, and verified transcripts.
+                </p>
             </div>
-            <div style="font-size: 0.85rem; opacity: 0.75;">
-                Secure Candidate Session
+            <div style="background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:14px;padding:16px;font-size:0.82rem;margin-top:28px;">
+                <div style="font-weight:700;margin-bottom:6px;color:#67e8f9;">Demo Candidate Credentials</div>
+                <div class="mono">Username: munib_se</div>
+                <div class="mono">Password: password123</div>
             </div>
         </div>
+        <div class="auth-form-pane">
+            <h2 style="font-size:1.55rem;font-weight:800;margin:0 0 6px;">Candidate Sign In</h2>
+            <p style="color:var(--text-muted);font-size:0.9rem;margin:0 0 24px;">Enter your portal credentials to continue.</p>
 
-        <div class="split-form">
-            <h3>Student Sign In</h3>
-            <p class="subtitle">Enter your candidate credentials</p>
+            <div th:if="${error}" class="alert alert-error"><i data-lucide="alert-circle"></i><span th:text="${error}">Error</span></div>
+            <div th:if="${success}" class="alert alert-success"><i data-lucide="check-circle-2"></i><span th:text="${success}">Success</span></div>
 
-            <div th:if="${error}" class="alert-error" th:text="${error}"></div>
-            <div th:if="${success}" class="alert-success" th:text="${success}"></div>
-
-            <form action="/login/student" method="post" autocomplete="off">
+            <form action="/login/student" method="post">
                 <div class="form-group">
-                    <label>Username</label>
-                    <input type="text" name="username" placeholder="Enter your username" required autocomplete="off">
+                    <label class="form-label">Username</label>
+                    <input type="text" name="username" class="form-control" placeholder="e.g. munib_se" required autofocus>
                 </div>
                 <div class="form-group">
-                    <label>Password</label>
-                    <input type="password" name="password" placeholder="••••••••" required autocomplete="current-password">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" placeholder="Enter your password" required>
                 </div>
-
-                <button type="submit" class="btn-primary" style="background: linear-gradient(135deg, #0891b2, #3b82f6);">Sign In as Student</button>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;font-size:0.84rem;">
+                    <a href="/forgot-password" style="color:var(--primary);font-weight:600;">Forgot password?</a>
+                    <a href="/login/admin" style="color:var(--text-muted);font-weight:600;">Admin login &rarr;</a>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%;">Sign In to Portal</button>
             </form>
 
-            <p style="text-align: center; margin-top: 24px; font-size: 0.92rem; color: #64748b;">
-                Don't have an account? <a href="/register" class="link-accent">Register here</a>
-            </p>
-            <p style="text-align: center; margin-top: 8px; font-size: 0.9rem;">
-                Are you an administrator? <a href="/login/admin" style="color: #8b5cf6; font-weight: 700; text-decoration: none;">Admin Login</a>
+            <p style="text-align:center;font-size:0.88rem;color:var(--text-muted);margin-top:22px;">
+                New candidate? <a href="/register" style="color:var(--primary);font-weight:700;">Create an account</a>
             </p>
         </div>
     </div>
