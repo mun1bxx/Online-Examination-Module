@@ -24,7 +24,6 @@ public class Question {
     // Enterprise Question Bank metadata
     private String topic = "Core Concepts";
     private String difficulty = "MEDIUM"; // EASY, MEDIUM, HARD
-    @Column(columnDefinition = "INT DEFAULT 1")
     private Integer marks = 1;
     @Column(length = 1000)
     private String explanation;

@@ -1,0 +1,12 @@
+.git
+.idea
+.vscode
+target
+HELP.md
+*.pdf
+*.pptx
+*.zip
+*.png
+*.html
+*.log
+*.iml

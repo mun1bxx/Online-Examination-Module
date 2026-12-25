@@ -19,7 +19,7 @@ public class Notification {
     private String message;
     private String type = "INFO"; // INFO, SUCCESS, WARNING, CERT, ADMISSION
     private String targetUrl;
-    @Column(nullable = false, columnDefinition = "BIT DEFAULT 0")
+    @Column(nullable = false)
     private boolean isRead = false;
     private LocalDateTime createdAt = LocalDateTime.now();
 

@@ -24,20 +24,15 @@ public class Exam {
     // Enterprise Assessment Configuration
     private String category = "Computer Science";
     private String difficulty = "MEDIUM"; // EASY, MEDIUM, HARD
-    @Column(columnDefinition = "INT DEFAULT 50")
     private Integer passingPercentage = 50;
-    @Column(columnDefinition = "BIT DEFAULT 0")
     private Boolean negativeMarking = false;
-    @Column(columnDefinition = "BIT DEFAULT 1")
     private Boolean proctoringEnabled = true;
-    @Column(columnDefinition = "BIT DEFAULT 1")
     private Boolean shuffleQuestions = true;
-    @Column(columnDefinition = "INT DEFAULT 5")
     private Integer maxAttempts = 5;
     @Column(length = 1500)
     private String instructions;
 
-    @Column(nullable = false, columnDefinition = "BIT DEFAULT 1")
+    @Column(nullable = false)
     private boolean active = true;
 
     @OneToMany(mappedBy = "exam", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
